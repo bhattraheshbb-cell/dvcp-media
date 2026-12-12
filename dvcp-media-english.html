@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVCP Media</title>
+<meta name="claude:search" content="A complete media website for a college of pharmacy, with photo albums, videos, events, news and notices, achievements and press coverage. Visitors search everything from one search bar with live suggestions and filters, open albums in a full-screen viewer and share pages on WhatsApp. Emerald, pink and black blocks like a medicine box, in the style of a college news and gallery portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e6f4ec);--mut:light-dark(#4d5a54,#9fb8ab);--em:#00a86b;--emd:light-dark(#007a4e,#2fd394);--pk:light-dark(#ffd6e0,#4a2531);--card:light-dark(#f2f7f4,#0b241a);--line:light-dark(#dbe5df,#1d3a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}h2{font-size:clamp(28px,4.5vw,44px)}h3{font-size:19px;line-height:1.2}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 18px}section{padding:56px 0;scroll-margin-top:110px}
+.scroll{overflow-x:auto}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}.note{font-size:13px;color:var(--mut)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pk);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo b{display:block;font-size:17px;line-height:1.1}.logo small{font-size:13px;color:var(--mut)}
+.srch{position:relative;flex:1 1 320px;max-width:460px}
+.srch input{width:100%;height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 44px 0 14px;font-size:16px;background:var(--bg)}
+.srch>button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:8px;background:var(--em);color:#fff;display:grid;place-items:center}
+.sug{position:absolute;left:0;right:0;top:50px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;overflow:hidden;display:none}
+.sug.on{display:block}.sug a{display:flex;gap:10px;align-items:center;padding:10px 12px;text-decoration:none;border-bottom:1px solid var(--line)}
+.sug a:hover,.sug a.act{background:var(--card)}.sug i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--pk)}
+.sug span{flex:1}.sug small{color:var(--mut)}
+nav.menu{display:flex;gap:4px;padding-bottom:6px}nav.menu a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+nav.menu a:hover{background:var(--card)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <a class="logo" href="#home" aria-label="DVCP Media home">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="10" fill="#00a86b"/><rect x="9" y="17" width="28" height="12" rx="6" fill="#fff"/><rect x="23" y="17" width="14" height="12" rx="6" fill="#ffd6e0"/><path d="M23 6v8M19 10h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="23" y="40" font-size="8" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">DVCP</text></svg>
+    <span><b>DVCP Media</b><small>Devsthali Vidyapeeth College of Pharmacy</small></span>
+   </a>
+   <form class="srch" id="sf" role="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Search events, photos or news…" aria-label="Search website">
+    <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    <div class="sug" id="sug" role="listbox"></div>
+   </form>
+  </div>
+  <nav class="menu scroll" aria-label="Main">
+   <a href="#home">Home</a><a href="#gallery">Photo Gallery</a><a href="#videos">Videos</a><a href="#events">Events</a><a href="#news">News &amp; Notices</a><a href="#achievements">Achievements</a><a href="#press">Press Coverage</a><a href="#about">About</a><a href="#contact">Contact</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+#results{display:none;background:var(--card);padding:28px 0}#results.on{display:block}
+.rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.rhead h2{font-size:26px;margin:0 auto 0 0}
+.rhead select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.rlist{display:grid;gap:10px}.ritem{display:flex;gap:14px;align-items:center;padding:10px;background:var(--bg);border-radius:12px;text-decoration:none;border:1px solid var(--line)}
+.ritem .th{width:84px;height:60px;border-radius:8px;overflow:hidden;flex:none}.ritem .th svg{width:100%;height:100%;display:block}
+.ritem b{display:block}.ritem small{color:var(--mut)}mark{background:#ffe08a;color:#000;border-radius:3px}
+</style>
+<div id="results" aria-live="polite"><div class="wrap">
+ <div class="rhead">
+  <h2 id="rt">Search results</h2>
+  <select id="ft" aria-label="Type filter"><option value="">All types</option><option>Photo</option><option>Video</option><option>Event</option><option>News</option><option>Achievement</option><option>Press</option></select>
+  <select id="fy" aria-label="Year filter"><option value="">All years</option><option>2026</option><option>2025</option><option>2024</option></select>
+  <button class="btn" id="rc" type="button">Close</button>
+ </div>
+ <div class="rlist" id="rl"></div>
+</div></div>
+
+<style>
+#home{padding:0}.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:min(78vh,640px)}
+.hl{background:var(--em);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;display:flex;align-items:flex-end;min-height:420px}
+.slide svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:relative;padding:28px;background:linear-gradient(transparent,#0009 40%);width:100%}
+.cap h1{font-size:clamp(32px,5vw,52px);color:#fff}.cap p{margin:0;max-width:52ch}
+.ctl{position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:2}
+.ctl button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:20px;font-weight:800}
+.dots{position:absolute;top:28px;left:24px;display:flex;gap:6px;z-index:2}.dots i{width:28px;height:5px;border-radius:3px;background:#fff6}.dots i.on{background:#fff}
+.hr{background:var(--pk);padding:28px;display:flex;flex-direction:column;gap:18px}
+.hr h2{font-size:28px}.mini{display:grid;gap:10px}
+.mini a{display:block;padding:12px 14px;background:var(--bg);border-radius:10px;text-decoration:none}
+.mini small{color:var(--mut);font-weight:600}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="home">
+ <div class="hero">
+  <div class="hl">
+   <div class="dots" id="dots"></div>
+   <div class="ctl"><button type="button" id="pv" aria-label="Previous slide">‹</button><button type="button" id="nx" aria-label="Next slide">›</button></div>
+   <div class="slides" id="slides" tabindex="0" aria-label="Featured events"></div>
+  </div>
+  <div class="hr">
+   <div>
+    <h2>Latest news</h2>
+    <div class="mini" id="hn"></div>
+   </div>
+   <div>
+    <h2>Upcoming events</h2>
+    <div class="mini" id="he"></div>
+   </div>
+   <p class="note">Sample content — replace with the college’s real details.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.shead{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:22px}.shead h2{margin:0 auto 0 0}
+.tabs{display:flex;gap:6px}.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.alb{border:0;padding:0;text-align:left;background:var(--card);border-radius:14px;overflow:hidden}
+.alb .im{aspect-ratio:4/3;position:relative}.alb .im svg{width:100%;height:100%;display:block}
+.alb .im span{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;font-size:13px;padding:3px 9px;border-radius:99px}
+.alb .tx{padding:12px 14px 16px}.alb small{color:var(--mut)}
+</style>
+<section id="gallery"><div class="wrap">
+ <div class="shead"><h2>Photo gallery</h2>
+  <select id="gy" aria-label="Gallery year" style="height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><option value="">All years</option><option>2026</option><option>2025</option><option>2024</option></select>
+ </div>
+ <div class="tabs scroll" id="gt" style="margin-bottom:18px"></div>
+ <div class="grid" id="gg"></div>
+</div></section>
+
+<style>
+#videos{background:var(--ink);color:var(--bg)}#videos .note{color:inherit;opacity:.75}
+.vid{display:block;text-decoration:none;border-radius:14px;overflow:hidden;background:#ffffff14}
+.vid .im{aspect-ratio:16/9;position:relative}.vid svg{width:100%;height:100%;display:block}
+.play{position:absolute;inset:0;display:grid;place-items:center}.play b{width:64px;height:64px;border-radius:50%;background:#ff0033;display:grid;place-items:center;color:#fff;font-size:24px}
+.vid .tx{padding:12px 14px 16px}.vid small{opacity:.7}
+.reels{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.reel{flex:0 0 170px;scroll-snap-align:start;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;text-decoration:none;color:#fff}
+.reel svg{width:100%;height:100%;display:block}.reel span{position:absolute;left:10px;right:10px;bottom:10px;font-weight:600;font-size:14px;line-height:1.25}
+</style>
+<section id="videos"><div class="wrap">
+ <div class="shead"><h2>Videos</h2><a class="btn" style="background:#ff0033;color:#fff" href="https://www.youtube.com/" target="_blank" rel="noopener">Subscribe on YouTube</a></div>
+ <div class="grid" id="vg"></div>
+ <h3 style="margin:34px 0 14px">Reels &amp; shorts</h3>
+ <div class="reels" id="rg"></div>
+ <p class="note">Sample videos — add your YouTube channel links in the data section.</p>
+</div></section>
+
+<style>
+.evl{display:grid;gap:12px}.ev{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px}
+.dt{background:var(--em);color:#fff;border-radius:10px;text-align:center;padding:8px 4px;line-height:1.1}.dt b{display:block;font-size:28px}.dt small{font-size:13px;font-weight:600}
+.ev.past .dt{background:var(--ink);color:var(--bg)}.ev p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.ev .act{display:flex;gap:8px;flex-wrap:wrap}
+.sm{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;font-size:14px}
+@media(max-width:640px){.ev{grid-template-columns:70px minmax(0,1fr)}.ev .act{grid-column:1/-1}}
+</style>
+<section id="events"><div class="wrap">
+ <div class="shead"><h2>Events</h2><div class="tabs" id="et"><button type="button" class="on" data-v="up">Upcoming</button><button type="button" data-v="past">Past events</button></div></div>
+ <div class="evl" id="el"></div>
+</div></section>
+
+<style>
+#news{background:var(--card)}.nl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.nw{background:var(--bg);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;border-left:6px solid var(--em)}
+.nw.notice{border-left-color:#e0446a}.nw p{margin:0;color:var(--mut);font-size:15px}.nw .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+</style>
+<section id="news"><div class="wrap">
+ <div class="shead"><h2>News &amp; notices</h2><div class="tabs" id="nt"><button type="button" class="on" data-v="">All</button><button type="button" data-v="News">News</button><button type="button" data-v="Notice">Notices</button></div></div>
+ <div class="nl" id="nl"></div>
+</div></section>
+
+<style>
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:28px}
+.big{padding:22px;border-radius:14px;background:var(--pk)}.big b{display:block;font-size:44px;line-height:1}.big:nth-child(2){background:var(--em);color:#fff}.big:nth-child(3){background:var(--ink);color:var(--bg)}
+.al{display:grid;gap:10px}.ai{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--em)}
+.ai p{margin:0;color:var(--mut);font-size:15px}
+</style>
+<section id="achievements"><div class="wrap">
+ <div class="shead"><h2>Achievements</h2></div>
+ <div class="ach">
+  <div class="big"><b>12</b>GPAT qualifiers</div>
+  <div class="big"><b>96%</b>D.Pharm / B.Pharm result</div>
+  <div class="big"><b>40+</b>Students placed</div>
+ </div>
+ <div class="al" id="al"></div>
+ <p class="note">Sample figures — replace with real results and names.</p>
+</div></section>
+
+<style>
+#press{background:var(--pk)}.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.clip{background:#fbf8f1;color:#111;border-radius:6px;padding:16px;box-shadow:0 6px 18px #0002;font-family:Georgia,serif}
+.clip small{font-family:"Schibsted Grotesk",sans-serif;font-weight:600;color:#555;display:block;margin-bottom:8px;border-bottom:2px solid #111;padding-bottom:6px}
+.clip b{font-size:19px;line-height:1.2;display:block;margin-bottom:8px}.clip i{display:block;height:7px;background:#ddd;border-radius:3px;margin:6px 0}
+</style>
+<section id="press"><div class="wrap">
+ <div class="shead"><h2>Press &amp; media coverage</h2></div>
+ <div class="pr" id="pr"></div>
+ <p class="note" style="margin-top:14px">Sample clippings — add scanned newspaper cuttings here.</p>
+</div></section>
+
+<style>
+.ab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.tm{text-align:center;padding:16px 10px;border-radius:12px;background:var(--card)}.tm .av{margin:0 auto 8px;width:60px;height:60px}.tm small{color:var(--mut)}
+@media(max-width:800px){.ab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="about"><div class="wrap ab">
+ <div>
+  <h2>About DVCP Media</h2>
+  <p>DVCP Media is the official media team of Devsthali Vidyapeeth College of Pharmacy. We capture every event, seminar, workshop, industrial visit and student achievement through photos, videos and news, all in one place.</p>
+  <p>The college offers D.Pharm and B.Pharm programmes. Explore campus life through this website.</p>
+ </div>
+ <div>
+  <h3>Media team</h3>
+  <div class="team" id="tm"></div>
+  <p class="note">Team names are samples.</p>
+ </div>
+</div></section>
+
+<style>
+#contact{background:var(--em);color:#fff}.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.cb{background:#ffffff1f;border-radius:14px;padding:18px}.cb b{display:block;margin-bottom:4px}
+.soc{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.soc a{background:#fff;color:#000}
+</style>
+<section id="contact"><div class="wrap">
+ <h2>Contact</h2>
+ <div class="ct">
+  <div class="cb"><b>Address</b>Devsthali Vidyapeeth College of Pharmacy, Rudrapur, Udham Singh Nagar, Uttarakhand</div>
+  <div class="cb"><b>Phone</b>+91 __________</div>
+  <div class="cb"><b>Email</b>media@__________</div>
+  <div class="cb"><b>Office time</b>Mon–Sat, 9:30 AM – 4:30 PM</div>
+ </div>
+ <div class="soc">
+  <a class="btn" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+  <a class="btn" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+  <a class="btn" href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a>
+  <a class="btn" href="https://maps.google.com/?q=Devsthali+Vidyapeeth+Rudrapur" target="_blank" rel="noopener">Google Map</a>
+ </div>
+ <p class="note" style="color:#fff;opacity:.85">Fill in the real phone number, email and social media links.</p>
+</div></section>
+
+<style>
+footer{background:var(--ink);color:var(--bg);padding:26px 0;font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.lb{position:fixed;inset:0;background:#000e;z-index:50;display:none;flex-direction:column;color:#fff}.lb.on{display:flex}
+.lbh{display:flex;align-items:center;gap:10px;padding:12px 16px}.lbh b{margin-right:auto}
+.lbh button,.lbn button{min-width:44px;height:44px;border-radius:10px;border:0;background:#fff2;color:#fff;font-size:18px;font-weight:700;padding:0 12px}
+.lbs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.lbs div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:8px}
+.lbs svg{width:min(100%,900px);height:auto;max-height:70vh;border-radius:10px}
+.lbn{display:flex;justify-content:center;gap:16px;align-items:center;padding:14px}
+</style>
+<footer><div class="wrap"><span>© <span id="yr"></span> DVCP Media · Devsthali Vidyapeeth College of Pharmacy</span><span>Last updated: 12 Dec 2026</span></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Album viewer">
+ <div class="lbh"><b id="lbt"></b><a class="sm" id="lbw" style="background:#25d366;color:#000;border:0" target="_blank" rel="noopener">WhatsApp share</a><button type="button" id="lbc" aria-label="Close">✕</button></div>
+ <div class="lbs" id="lbs"></div>
+ <div class="lbn"><button type="button" id="lbp" aria-label="Previous photo">‹</button><span id="lbi"></span><button type="button" id="lbx" aria-label="Next photo">›</button></div>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=d=>{const [y,m,dd]=d.split('-').map(Number);return dd+' '+M[m-1]+' '+y};
+const yr=d=>d.slice(0,4);
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t+' — DVCP Media');
+
+/* Illustrations by category (photo placeholders) */
+const P={
+ 'Pharmacy Day':['#00a86b','#ffd6e0'],'Annual Function':['#1b1b1b','#ffcf3f'],'Seminar':['#0b6e4f','#ffffff'],
+ 'Industrial Visit':['#2d3436','#00a86b'],'Sports':['#e0446a','#ffd6e0'],'Workshop':['#00a86b','#0b0b0b'],
+ 'Fresher/Farewell':['#ff7aa2','#fff3c4'],'Lab Activities':['#0f8a5f','#d7fbe8'],'Camp':['#c0392b','#ffffff']
+};
+function art(cat,k=0,w=400,h=300){
+ const [a,b]=P[cat]||['#00a86b','#ffd6e0'];const s=k*37%100;
+ let g='';
+ if(cat==='Lab Activities'||cat==='Workshop'){g=`<path d="M${170+s%30} 90h40v50l45 90H${125+s%30}l45-90z" fill="${b}" opacity=".9"/><rect x="${160+s%30}" y="80" width="60" height="12" rx="4" fill="${b}"/><circle cx="${190+s%30}" cy="200" r="10" fill="${a}"/><rect x="60" y="140" width="22" height="90" rx="10" fill="${b}" opacity=".6"/><rect x="300" y="120" width="22" height="110" rx="10" fill="${b}" opacity=".6"/>`}
+ else if(cat==='Sports'){g=`<circle cx="${200+s/2}" cy="150" r="60" fill="${b}"/><path d="M${140+s/2} 150h120M${200+s/2} 90v120" stroke="${a}" stroke-width="6"/><rect y="250" width="400" height="50" fill="#ffffff22"/>`}
+ else if(cat==='Industrial Visit'){g=`<rect x="70" y="140" width="260" height="110" fill="${b}"/><rect x="${90+s%40}" y="80" width="30" height="70" fill="${b}"/><rect x="250" y="100" width="30" height="50" fill="${b}"/><g fill="${a}"><rect x="100" y="170" width="40" height="30"/><rect x="180" y="170" width="40" height="30"/><rect x="260" y="170" width="40" height="30"/></g>`}
+ else if(cat==='Seminar'){g=`<rect x="80" y="50" width="240" height="130" rx="6" fill="${b}"/><path d="M110 150l40-50 30 30 40-60 50 80" stroke="${a}" stroke-width="8" fill="none"/>${[0,1,2,3,4].map(i=>`<circle cx="${80+i*60}" cy="250" r="22" fill="${b}" opacity=".85"/>`).join('')}`}
+ else if(cat==='Camp'){g=`<path d="M200 230c-60-40-90-75-90-110a45 45 0 0 1 90-15 45 45 0 0 1 90 15c0 35-30 70-90 110z" fill="${b}"/><path d="M190 120h20v25h25v20h-25v25h-20v-25h-25v-20h25z" fill="${a}"/>`}
+ else{g=`<rect x="${110+s%30}" y="110" width="180" height="80" rx="40" fill="${b}" transform="rotate(${-20+s%40} 200 150)"/><circle cx="80" cy="70" r="16" fill="${b}" opacity=".6"/><circle cx="330" cy="240" r="24" fill="${b}" opacity=".5"/>${[0,1,2,3,4,5].map(i=>`<rect x="${30+i*65}" y="${30+(i*53+s)%60}" width="8" height="18" rx="3" fill="${b}" opacity=".7" transform="rotate(${i*30} ${34+i*65} ${40+(i*53+s)%60})"/>`).join('')}`}
+ return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" width="${w}" height="${h}" role="img" aria-label="${esc(cat)}"><rect width="400" height="300" fill="${a}"/>${g}</svg>`;
+}
+
+/* ===== DATA — replace with real details ===== */
+const albums=[
+ {t:'Pharmacy Day Celebration 2026',c:'Pharmacy Day',d:'2026-09-25',n:24},
+ {t:'Seminar: Drug Safety & Pharmacovigilance',c:'Seminar',d:'2026-11-08',n:16},
+ {t:'Industrial Visit – Pharma Plant, Pantnagar',c:'Industrial Visit',d:'2026-10-17',n:18},
+ {t:'Annual Sports Meet 2026',c:'Sports',d:'2026-02-14',n:30},
+ {t:'Fresher Party 2026',c:'Fresher/Farewell',d:'2026-08-30',n:28},
+ {t:'Tablet Formulation Workshop',c:'Workshop',d:'2026-07-12',n:12},
+ {t:'Blood Donation Camp',c:'Camp',d:'2026-06-14',n:14},
+ {t:'Annual Function 2025',c:'Annual Function',d:'2025-12-20',n:40},
+ {t:'Pharmaceutics Lab Practicals',c:'Lab Activities',d:'2025-11-05',n:10},
+ {t:'Farewell Batch 2025',c:'Fresher/Farewell',d:'2025-05-24',n:26},
+ {t:'Pharmacy Day 2024',c:'Pharmacy Day',d:'2024-09-25',n:20},
+ {t:'Herbal Garden Visit',c:'Industrial Visit',d:'2024-03-09',n:11}
+];
+const videos=[
+ {t:'Pharmacy Day 2026 – Highlights',c:'Pharmacy Day',d:'2026-09-27',u:'https://www.youtube.com/'},
+ {t:'Guest Lecture: Careers after B.Pharm',c:'Seminar',d:'2026-11-10',u:'https://www.youtube.com/'},
+ {t:'Industrial Visit Vlog',c:'Industrial Visit',d:'2026-10-19',u:'https://www.youtube.com/'},
+ {t:'Annual Function 2025 – Full Show',c:'Annual Function',d:'2025-12-22',u:'https://www.youtube.com/'},
+ {t:'Campus & Lab Tour',c:'Lab Activities',d:'2025-08-01',u:'https://www.youtube.com/'},
+ {t:'Student Testimonials',c:'Fresher/Farewell',d:'2025-06-15',u:'https://www.youtube.com/'}
+];
+const reels=[
+ {t:'60 sec of Pharmacy Day',c:'Pharmacy Day'},{t:'A day in the lab',c:'Lab Activities'},{t:'Sports meet winners',c:'Sports'},
+ {t:'Fresher ramp walk',c:'Fresher/Farewell'},{t:'Workshop moments',c:'Workshop'},{t:'Blood donation drive',c:'Camp'}
+];
+const events=[
+ {t:'Annual Function 2026',c:'Annual Function',d:'2026-12-19',p:'College auditorium',g:'Chief Guest: District official (TBA)',r:'Cultural programmes, prize distribution and felicitation of toppers.'},
+ {t:'Republic Day Celebration',c:'Camp',d:'2027-01-26',p:'College ground',g:'',r:'Flag hoisting, NSS parade and patriotic programme.'},
+ {t:'National Science Day Quiz',c:'Seminar',d:'2027-02-28',p:'Seminar hall',g:'',r:'Inter-class pharmacy quiz competition.'},
+ {t:'Annual Sports Meet 2027',c:'Sports',d:'2027-03-06',p:'College ground',g:'',r:'Cricket, volleyball, badminton and athletics.'},
+ {t:'Seminar: Drug Safety & Pharmacovigilance',c:'Seminar',d:'2026-11-08',p:'Seminar hall',g:'Speaker: Guest faculty',r:'Students learned about ADR reporting and PvPI.'},
+ {t:'Industrial Visit – Pharma Plant',c:'Industrial Visit',d:'2026-10-17',p:'Pantnagar',g:'',r:'B.Pharm 3rd year students observed tablet and capsule production.'},
+ {t:'World Pharmacists Day',c:'Pharmacy Day',d:'2026-09-25',p:'College campus',g:'',r:'Poster making, rangoli and awareness rally.'},
+ {t:'Blood Donation Camp',c:'Camp',d:'2026-06-14',p:'College campus',g:'With district blood bank',r:'Students and staff donated blood.'}
+];
+const news=[
+ {k:'News',t:'DVCP students win poster competition on Pharmacy Day',d:'2026-09-26',x:'The college team won first place in the inter-college poster competition.'},
+ {k:'Notice',t:'Winter vacation notice',d:'2026-12-10',x:'The college will remain closed from 25 Dec to 1 Jan. Labs reopen on 2 Jan.',pdf:1},
+ {k:'Notice',t:'Sessional exam schedule – B.Pharm',d:'2026-12-05',x:'Sessional exams begin on 15 Dec. Timetable is on the notice board.',pdf:1},
+ {k:'News',t:'New instrument lab inaugurated',d:'2026-11-20',x:'A new lab with a UV spectrophotometer and dissolution apparatus has opened.'},
+ {k:'Notice',t:'Annual Function participation form',d:'2026-11-28',x:'Submit your name to the media team by 14 Dec to take part in the cultural programme.',pdf:1},
+ {k:'News',t:'12 students qualify GPAT 2026',d:'2026-04-02',x:'The college management felicitated the toppers.'}
+];
+const achieve=[
+ {n:'Riya S.',t:'GPAT 2026 – AIR under 2000',x:'B.Pharm final year',d:'2026-04-02'},
+ {n:'Aman K.',t:'University topper – D.Pharm',x:'2nd year, 2025-26',d:'2026-07-15'},
+ {n:'Team DVCP',t:'1st prize – inter-college poster competition',x:'World Pharmacists Day',d:'2026-09-26'},
+ {n:'Neha P.',t:'Placed as Medical Representative',x:'Campus placement drive',d:'2026-05-20'},
+ {n:'Sports Team',t:'Volleyball runners-up – district level',x:'Inter-college tournament',d:'2025-12-10'}
+];
+const press=[
+ {p:'Amar Ujala',t:'Pharmacists Day celebrated at pharmacy college',d:'2026-09-26'},
+ {p:'Dainik Jagran',t:'Students donate blood at donation camp',d:'2026-06-15'},
+ {p:'Hindustan',t:'Students visit pharma plant',d:'2026-10-18'},
+ {p:'Amar Ujala',t:'Talented students honoured at annual function',d:'2025-12-21'}
+];
+const team=[{n:'Lab Technician',r:'Website & photos'},{n:'Faculty Coordinator',r:'Media in-charge'},{n:'Student 1',r:'Video editor'},{n:'Student 2',r:'Content writer'}];
+/* ================================================= */
+
+const today=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();
+$('yr').textContent=today.slice(0,4);
+
+/* Hero slider */
+const feat=albums.slice(0,4);
+$('slides').innerHTML=feat.map((a,i)=>`<div class="slide" id="s${i}">${art(a.c,i,800,600)}<div class="cap"><span class="chip">${esc(a.c)} · ${fd(a.d)}</span><h1>${esc(a.t)}</h1><p>${a.n} photos · Tap below to view the album.</p><p style="margin-top:12px"><button class="btn" type="button" data-alb="${i}" style="background:#fff;color:#000">View photos</button></p></div></div>`).join('');
+$('dots').innerHTML=feat.map((_, i)=>`<i class="${i?'':'on'}"></i>`).join('');
+let cur=0;const sl=$('slides');
+const go=i=>{cur=(i+feat.length)%feat.length;sl.scrollTo({left:sl.clientWidth*cur,behavior:'smooth'})};
+$('pv').onclick=()=>go(cur-1);$('nx').onclick=()=>go(cur+1);
+sl.addEventListener('scroll',()=>{cur=Math.round(sl.scrollLeft/sl.clientWidth);[...$('dots').children].forEach((d,i)=>d.className=i===cur?'on':'')});
+sl.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let auto=setInterval(()=>go(cur+1),5000);sl.addEventListener('pointerdown',()=>clearInterval(auto));
+
+const up=events.filter(e=>e.d>=today).sort((a,b)=>a.d<b.d?-1:1);
+const past=events.filter(e=>e.d<today).sort((a,b)=>a.d<b.d?1:-1);
+$('hn').innerHTML=news.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,3).map(n=>`<a href="#news"><small>${esc(n.k)} · ${fd(n.d)}</small><br>${esc(n.t)}</a>`).join('');
+$('he').innerHTML=up.slice(0,2).map(e=>`<a href="#events"><small>${fd(e.d)} · ${esc(e.p)}</small><br>${esc(e.t)}</a>`).join('')||'<p>No upcoming events right now.</p>';
+
+/* Gallery */
+const cats=['All',...Object.keys(P)];let gc='All';
+$('gt').innerHTML=cats.map(c=>`<button type="button" class="${c==='All'?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+function drawG(){
+ const y=$('gy').value;
+ const list=albums.map((a,i)=>({...a,i})).filter(a=>(gc==='All'||a.c===gc)&&(!y||yr(a.d)===y));
+ $('gg').innerHTML=list.map(a=>`<button class="alb" type="button" data-alb="${a.i}" id="alb${a.i}"><div class="im">${art(a.c,a.i)}<span>${a.n} photos</span></div><div class="tx"><h3>${esc(a.t)}</h3><small>${esc(a.c)} · ${fd(a.d)}</small></div></button>`).join('')||'<p>No albums match this filter.</p>';
+}
+$('gt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gc=b.dataset.c;[...$('gt').children].forEach(x=>x.classList.toggle('on',x===b));drawG()});
+$('gy').onchange=drawG;drawG();
+
+/* Lightbox */
+let lbN=0,lbI=0;const lbs=$('lbs');
+function openAlb(i){
+ const a=albums[i];lbN=Math.min(a.n,12);lbI=0;
+ $('lbt').textContent=a.t;$('lbw').href=wa(a.t);
+ lbs.innerHTML=Array.from({length:lbN},(_,k)=>`<div>${art(a.c,k+i,900,675)}</div>`).join('');
+ $('lb').classList.add('on');$('lbi').textContent='1 / '+lbN;lbs.scrollLeft=0;$('lbc').focus();
+}
+const lbGo=k=>{lbI=Math.max(0,Math.min(lbN-1,k));lbs.children[lbI].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};
+lbs.addEventListener('scroll',()=>{lbI=Math.round(lbs.scrollLeft/lbs.clientWidth);$('lbi').textContent=(lbI+1)+' / '+lbN});
+$('lbp').onclick=()=>lbGo(lbI-1);$('lbx').onclick=()=>lbGo(lbI+1);
+const closeLb=()=>$('lb').classList.remove('on');$('lbc').onclick=closeLb;
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')lbGo(lbI+1);if(e.key==='ArrowLeft')lbGo(lbI-1)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alb]');if(b)openAlb(+b.dataset.alb)});
+
+/* Videos */
+$('vg').innerHTML=videos.map((v,i)=>`<a class="vid" id="vid${i}" href="${esc(v.u)}" target="_blank" rel="noopener"><div class="im">${art(v.c,i+3)}<div class="play"><b>▶</b></div></div><div class="tx"><h3>${esc(v.t)}</h3><small>${fd(v.d)}</small></div></a>`).join('');
+$('rg').innerHTML=reels.map((r,i)=>`<a class="reel" href="https://www.youtube.com/" target="_blank" rel="noopener">${art(r.c,i+7,180,320)}<span>${esc(r.t)}</span></a>`).join('');
+
+/* Events */
+let ev='up';
+function drawE(){
+ const L=ev==='up'?up:past;
+ $('el').innerHTML=L.map(e=>{const i=events.indexOf(e);const [y,m,d]=e.d.split('-');return `<div class="ev ${ev}" id="ev${i}"><div class="dt"><b>${+d}</b><small>${M[m-1]} ${y}</small></div><div><span class="chip">${esc(e.c)}</span><h3 style="margin:6px 0 0">${esc(e.t)}</h3><p>📍 ${esc(e.p)}${e.g?' · '+esc(e.g):''}</p><p>${esc(e.r)}</p></div><div class="act">${ev==='past'?`<a class="sm" href="#gallery">Photos</a>`:''}<a class="sm" href="${wa(e.t+', '+fd(e.d))}" target="_blank" rel="noopener">WhatsApp share</a></div></div>`}).join('')||'<p>No events to show.</p>';
+}
+$('et').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ev=b.dataset.v;[...$('et').children].forEach(x=>x.classList.toggle('on',x===b));drawE()});
+drawE();
+
+/* News */
+let nk='';
+function drawN(){
+ $('nl').innerHTML=news.map((n,i)=>({...n,i})).filter(n=>!nk||n.k===nk).sort((a,b)=>a.d<b.d?1:-1).map(n=>`<article class="nw ${n.k==='Notice'?'notice':''}" id="nw${n.i}"><small><span class="chip">${esc(n.k)}</span> ${fd(n.d)}</small><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p><div class="row">${n.pdf?'<span class="sm">📄 PDF</span>':''}<a class="sm" href="${wa(n.t)}" target="_blank" rel="noopener">WhatsApp share</a></div></article>`).join('');
+}
+$('nt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nk=b.dataset.v;[...$('nt').children].forEach(x=>x.classList.toggle('on',x===b));drawN()});
+drawN();
+
+/* Achievements, press, team */
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+$('al').innerHTML=achieve.map((a,i)=>`<div class="ai" id="ac${i}"><div class="av">${esc(ini(a.n))}</div><div><b>${esc(a.t)}</b><p>${esc(a.n)} · ${esc(a.x)} · ${fd(a.d)}</p></div></div>`).join('');
+$('pr').innerHTML=press.map((p,i)=>`<div class="clip" id="pr${i}"><small>${esc(p.p)} · ${fd(p.d)}</small><b>${esc(p.t)}</b><i></i><i style="width:90%"></i><i style="width:75%"></i><i style="width:85%"></i></div>`).join('');
+$('tm').innerHTML=team.map(t=>`<div class="tm"><div class="av">${esc(ini(t.n))}</div><b>${esc(t.n)}</b><br><small>${esc(t.r)}</small></div>`).join('');
+
+/* ===== Search ===== */
+const IDX=[
+ ...albums.map((a,i)=>({ty:'Photo',t:a.t,d:a.d,c:a.c,go:()=>openAlb(i),th:art(a.c,i)})),
+ ...videos.map((v,i)=>({ty:'Video',t:v.t,d:v.d,c:v.c,go:()=>jump('vid'+i),th:art(v.c,i+3)})),
+ ...events.map((e,i)=>({ty:'Event',t:e.t,d:e.d,c:e.c+' '+e.p+' '+e.r,go:()=>{ev=e.d>=today?'up':'past';[...$('et').children].forEach(x=>x.classList.toggle('on',x.dataset.v===ev));drawE();jump('ev'+i)},th:art(e.c,i+5)})),
+ ...news.map((n,i)=>({ty:'News',t:n.t,d:n.d,c:n.k+' '+n.x,go:()=>{nk='';[...$('nt').children].forEach((x,j)=>x.classList.toggle('on',!j));drawN();jump('nw'+i)},th:art('Seminar',i)})),
+ ...achieve.map((a,i)=>({ty:'Achievement',t:a.t,d:a.d,c:a.n+' '+a.x,go:()=>jump('ac'+i),th:art('Annual Function',i)})),
+ ...press.map((p,i)=>({ty:'Press',t:p.t,d:p.d,c:p.p,go:()=>jump('pr'+i),th:art('Pharmacy Day',i)}))
+];
+function jump(id){const el=$(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.animate?.([{outline:'4px solid #00a86b'},{outline:'4px solid transparent'}],{duration:1800})}
+const norm=s=>s.toLowerCase();
+function find(q,ty='',y=''){
+ const w=norm(q).split(/\s+/).filter(Boolean);
+ return IDX.filter(r=>{const h=norm(r.t+' '+r.c+' '+r.ty+' '+fd(r.d));return w.every(x=>h.includes(x))&&(!ty||r.ty===ty)&&(!y||yr(r.d)===y)})
+  .sort((a,b)=>(norm(b.t).includes(norm(q))-norm(a.t).includes(norm(q)))||(a.d<b.d?1:-1));
+}
+const hi=(t,q)=>{let s=esc(t);norm(q).split(/\s+/).filter(Boolean).forEach(w=>{const re=new RegExp('('+esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});return s};
+const q=$('q'),sug=$('sug');let sres=[],sa=-1;
+function showSug(){
+ const v=q.value.trim();if(v.length<1){sug.classList.remove('on');return}
+ sres=find(v).slice(0,6);sa=-1;
+ sug.innerHTML=sres.length?sres.map((r,i)=>`<a href="#" data-i="${i}" role="option"><i>${r.ty}</i><span>${hi(r.t,v)}</span><small>${fd(r.d)}</small></a>`).join(''):'<a href="#" data-i="-1"><span>No quick match — press Enter for full search</span></a>';
+ sug.classList.add('on');
+}
+q.addEventListener('input',showSug);q.addEventListener('focus',showSug);
+q.addEventListener('keydown',e=>{
+ const n=sug.children.length;if(!sug.classList.contains('on')||!n)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sa=(sa+(e.key==='ArrowDown'?1:-1)+n)%n;[...sug.children].forEach((a,i)=>a.classList.toggle('act',i===sa))}
+ if(e.key==='Enter'&&sa>=0&&sres[sa]){e.preventDefault();pick(sa)}
+ if(e.key==='Escape')sug.classList.remove('on');
+});
+function pick(i){sug.classList.remove('on');if(i>=0&&sres[i])sres[i].go();else full()}
+sug.addEventListener('mousedown',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();pick(+a.dataset.i)});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.classList.remove('on')});
+function full(){
+ const v=q.value.trim(),L=find(v,$('ft').value,$('fy').value);
+ $('rt').textContent=v?`${L.length} results for "${v}"`:`All content (${L.length})`;
+ $('rl').innerHTML=L.map(r=>`<a class="ritem" href="#" data-k="${IDX.indexOf(r)}"><div class="th">${r.th}</div><div><b>${hi(r.t,v)}</b><small>${r.ty} · ${fd(r.d)}</small></div></a>`).join('')||'<p>No results found. Try another word, such as "pharmacy", "seminar" or "2025".</p>';
+ $('results').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+}
+$('sf').addEventListener('submit',e=>{e.preventDefault();sug.classList.remove('on');full()});
+$('ft').onchange=full;$('fy').onchange=full;
+$('rc').onclick=()=>$('results').classList.remove('on');
+$('rl').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();IDX[+a.dataset.k].go()});
+}
+</script>
+</body>
+</html>
