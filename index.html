@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store room register</title>
+<meta name="description" content="A store management web app for a college of pharmacy with a welcome and sign-in screen with a notice board, module tiles, a dashboard, chemical and glassware stock, a lab inventory of instruments for every department, a find-any-item search showing bills, invoice numbers, purchase dates and quantity together, an issue register with indent numbers, stock received entries, a bills register, a breakage register, monthly reports and an activity log. Staff sign in with their account, issue items to labs and stock updates on its own, with low-stock and expiry alerts. It looks like a clean professional admin panel with a sidebar. Also called inventory system, store room software or stock register.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, exact, professional — software a college store actually runs on.
+   IDEA: the bound stock ledger of a pharmacy store, turned into an admin panel.
+   PICTURE: welcome screen shows store shelves of reagent bottles and flasks; inside, the live register is the picture.
+   COLOUR and TYPE: white ground, ink blue-black, ledger blue, red alerts; Plex Serif headings, Plex Sans body.
+   LAYOUT: welcome = scene + sign-in card; app = top bar, sidebar, content; sidebar becomes a scroll row on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f131b);--ink:light-dark(#14192a,#e8ebf2);--mut:light-dark(#5b6378,#9aa3b8);--line:light-dark(#dfe3ec,#283044);--card:light-dark(#f5f7fb,#161c28);--blue:light-dark(#2350b8,#7ea3ff);--deep:light-dark(#172a5c,#0b1430);--red:light-dark(#c4262e,#ff7a7f);--amb:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#welcome{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--deep);color:#fff}
+@media(max-width:860px){#welcome{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative;min-height:340px;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .cap{position:absolute;left:max(5vw,16px);right:16px;top:clamp(24px,5vw,56px)}
+.scene h1{font-size:clamp(30px,4.4vw,52px);max-width:14ch}
+.scene p{margin:10px 0 0;opacity:.85;max-width:44ch}
+.signin{display:grid;place-items:center;padding:clamp(24px,4vw,56px) max(5vw,16px);background:var(--bg);color:var(--ink)}
+.box{width:100%;max-width:400px;display:grid;gap:16px}
+.box h2{font-size:30px}.box p{margin:0;color:var(--mut)}
+.who{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.nb{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.nb h3{font-size:16px;padding:10px 14px;background:var(--blue);color:#fff;font-family:"IBM Plex Sans",sans-serif}
+#wNotes{max-height:260px;overflow-y:auto;padding:4px 14px}
+.nt{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.nt:last-child{border-bottom:0}
+.nt small{display:block;color:var(--mut);font-size:13px}.nt.imp b{color:var(--red)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.mod{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--bg);min-height:96px}
+.mod:hover{border-color:var(--blue)}.mod:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mod svg{width:30px;height:30px;color:var(--blue)}.mod b{font-weight:600}
+.foot{grid-column:1/-1;padding:14px max(3vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+@media(max-width:860px){.scene{display:flex;flex-direction:column;min-height:0}.scene .cap{order:-1;position:relative;top:0;left:0;right:0;padding:28px max(5vw,16px) 8px}.scene svg{position:relative;height:200px}}
+.feat{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px;font-size:15px;color:var(--mut)}
+.feat li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--blue);margin-right:10px;vertical-align:middle}
+</style>
+<section id="welcome">
+  <div class="scene">
+    <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3474"/><stop offset="1" stop-color="#0c1736"/></linearGradient>
+        <linearGradient id="amber" x1="0" x2="1"><stop offset="0" stop-color="#7a3d08"/><stop offset=".5" stop-color="#b8661a"/><stop offset="1" stop-color="#6b3306"/></linearGradient>
+        <linearGradient id="clear" x1="0" x2="1"><stop offset="0" stop-color="#9fc2ff" stop-opacity=".35"/><stop offset=".5" stop-color="#e6f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#9fc2ff" stop-opacity=".3"/></linearGradient>
+        <g id="btl"><rect x="-16" y="-62" width="32" height="62" rx="6" fill="url(#amber)"/><rect x="-9" y="-76" width="18" height="16" rx="3" fill="#2a2f3a"/><rect x="-12" y="-46" width="24" height="18" fill="#f4efe4"/><rect x="-9" y="-41" width="18" height="2" fill="#7a8193"/><rect x="-9" y="-36" width="12" height="2" fill="#7a8193"/></g>
+        <g id="fls"><path d="M-8-74h16v26l26 44c3 6-1 12-8 12h-52c-7 0-11-6-8-12l26-44z" fill="url(#clear)" stroke="#cfe0ff" stroke-opacity=".6"/><path d="M-21-22h42l12 18c2 3 0 6-4 6h-58c-4 0-6-3-4-6z" fill="#5fa8ff" opacity=".75"/></g>
+        <g id="bkr"><path d="M-26-60h52v56c0 3-2 4-4 4h-44c-2 0-4-1-4-4z" fill="url(#clear)" stroke="#cfe0ff" stroke-opacity=".6"/><rect x="-24" y="-26" width="48" height="24" fill="#ff8a8f" opacity=".6"/></g>
+      </defs>
+      <rect width="800" height="600" fill="url(#wall)"/>
+      <g id="shelves"></g>
+    </svg>
+    <div class="cap"><h1 id="wTitle">Devsthali Vidyapeeth College of Pharmacy</h1><p>Store room and lab management — chemicals, glassware, lab instruments of every department, bills, breakage and reports in one place.</p></div>
+  </div>
+  <div class="signin"><div class="box">
+    <h2>Staff login</h2>
+    <form id="lf" style="background:none;border:0;padding:0">
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="enter">Login</button>
+      <button class="btn ghost sm" type="button" id="forgot" style="justify-self:start">Forgot password?</button>
+      <p class="msg" id="wMsg"></p>
+    </form>
+    <div class="nb"><h3>Store notices</h3><div id="wNotes"><p class="note">No notices right now.</p></div></div>
+    <p class="note" style="font-size:13px">Store room · Devsthali Vidyapeeth College of Pharmacy</p>
+  </div></div>
+</section>
+
+<style>
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+.ts{flex:1 1 220px;max-width:440px}.ts input{min-height:42px}
+@media(max-width:860px){.ts{order:9;flex-basis:100%;max-width:none}}
+.pc{border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2.5vw,22px);margin:0 0 20px}
+.pch{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px;flex-wrap:wrap}.pch h3{font-size:clamp(22px,3vw,28px)}.pch p{margin:4px 0 0}
+.pc h4{font-size:16px;margin:18px 0 6px;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button.mod{font:inherit;text-align:left}
+.bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px max(2vw,14px);border-bottom:3px solid var(--blue);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar .nm{font-family:"IBM Plex Serif",serif;font-weight:600;font-size:18px;line-height:1.2;flex:1}
+.bar .nm small{display:block;font:500 13px "IBM Plex Sans",sans-serif;color:var(--mut)}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px}.chip .av{width:34px;height:34px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amb);display:inline-block;margin-right:6px}.dot.ok{background:var(--blue)}
+nav{border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px;background:var(--card)}
+nav a{display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--blue);color:#fff}
+nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav a{flex:none}.bar .chip span{display:none}}
+.view{padding:clamp(18px,3vw,36px) max(3vw,16px);max-width:1240px;width:100%}
+.view>h2{font-size:clamp(26px,3vw,34px);margin-bottom:4px}.sub{color:var(--mut);margin:0 0 18px}
+</style>
+<div id="app" hidden>
+  <header class="bar">
+    <div class="nm" id="aTitle">Devsthali Vidyapeeth College of Pharmacy<small>Store room and labs</small></div>
+    <div class="ts"><input id="topq" type="search" placeholder="Search any instrument, bill or serial no…" aria-label="Search any item" enterkeyhint="search"></div>
+    <div style="font-size:13px;color:var(--mut)"><span class="dot" id="dot"></span><span id="syncTxt">Connecting…</span></div>
+    <div class="chip"><div class="av" id="aAv"></div><span id="aName"></span></div>
+    <button class="btn ghost sm" id="lock">Sign out</button>
+  </header>
+  <nav id="nav" aria-label="Sections"></nav>
+  <main class="view" id="view"></main>
+  <footer class="foot">Store room management · Devsthali Vidyapeeth College of Pharmacy</footer>
+</div>
+
+<dialog id="phd" aria-labelledby="phT"><div class="phh"><h3 id="phT">Photos</h3><button class="btn ghost sm" type="button" id="phX" style="flex:none;white-space:nowrap">Close</button></div><div id="phB"></div></dialog>
+<style>
+dialog#phd{width:min(760px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:16px}
+dialog#phd::backdrop{background:rgba(0,0,0,.55)}
+.phh{display:flex;justify-content:space-between;align-items:start;gap:12px;position:sticky;top:-16px;background:var(--bg);padding:4px 0 10px;z-index:1}.phh h3{font-size:20px}
+.phs{border-top:1px solid var(--line);padding:12px 0}.phs h4{font-size:16px;margin:0 0 8px;color:var(--blue)}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.phg figure{margin:0}
+.phg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}
+#phBig img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mut)}.stat.alert b{color:var(--red)}.stat.warn b{color:var(--amb)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px}.panel h3{font-size:19px;margin-bottom:10px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hb i{display:block;height:12px;border-radius:3px;background:var(--blue)}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;align-self:start}
+form h3{font-size:20px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}.btn.ghost{background:none;color:var(--blue)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}.btn.del{border-color:var(--red);color:var(--red);background:none}
+.msg{font-size:14px;min-height:1.2em;margin:0}.msg.err{color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.tools input,.tools select{flex:1 1 200px;width:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.tag.low{color:var(--red)}.tag.exp{color:var(--amb)}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.alerts{margin:14px 0 0;padding-left:20px;font-size:15px}
+.note{font-size:14px;color:var(--mut)}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== YAHAN APNI FIREBASE SETTINGS DAALEIN (Step 3 of the guide) ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAa9-JZBQXJ3OgCdSYTW4v4tqNON_fAzX0",
+  authDomain: "dvcp---store-and-labs.firebaseapp.com",
+  projectId: "dvcp---store-and-labs",
+  storageBucket: "dvcp---store-and-labs.firebasestorage.app",
+  messagingSenderId: "554900961494",
+  appId: "1:554900961494:web:464a2a05cf3004e5d67177"
+};
+/* Admin (store in-charge) ke email. Sirf ye log delete aur setup kar sakte hain. */
+const ADMIN_EMAILS = ["bhattraheshbb@gmail.com"];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const fmtT=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const daysTo=s=>{if(!s)return 1e9;const [y,m,d]=s.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const initials=n=>(n||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+
+/* shelves on welcome scene */
+{let g='';for(let r=0;r<3;r++){const y=230+r*130;g+=`<rect x="0" y="${y}" width="800" height="12" fill="#c9d6f2" opacity=".9"/><rect x="0" y="${y+12}" width="800" height="18" fill="#000" opacity=".25"/>`;
+ for(let i=0;i<9;i++){const x=60+i*85+(r%2)*30,k=(i+r)%4;g+=`<use href="#${k===1?'fls':k===3?'bkr':'btl'}" x="${x}" y="${y}"/>`}}
+ $('#shelves').innerHTML=g}
+
+const DEF_LABS=['Pharmacognosy Department','Pharmacology Department','Pharmaceutics Department','Instrumentation Room','Machine Room','Chemistry Department','HAP Lab','Analysis Lab','M.Pharm'];
+const ICATS=['Instrument','Equipment','Apparatus','Glassware','Furniture','Computer / electronics','Model / chart / specimen','Other'];
+const CONDS=['Working','Under repair','Not working','Condemned'];
+const CATS=['Instrument','Equipment','Chemical','Glassware','Furniture','Other'];
+const BK={glass:'Glassware',inst:'Instrument',other:'Other apparatus'};
+const ACTS=['Pending','Replaced by student','Fine collected','Sent for repair','Written off'];
+const UNITS=['g','kg','ml','L','pcs','bottle','packet','box'];
+const S={chem:[],glass:[],inv:[],issue:[],receipt:[],bill:[],brk:[],log:[],notice:[]};
+const ICON={chemicals:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',glassware:'<path d="M6 3h12M7 3v16a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V3"/><path d="M7 12h10"/>',issue:'<path d="M5 12h12M13 7l5 5-5 5"/><path d="M4 4v16"/>',receive:'<path d="M19 12H7M11 7l-5 5 5 5"/><path d="M20 4v16"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',labs:'<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/>',bills:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',breakage:'<path d="M7 3h10M8 3v16a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V3"/><path d="M8 10l3 2-2 3 3 2"/>',activity:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+function notesHTML(){const r=[...S.notice].sort((a,b)=>(b.imp?1:0)-(a.imp?1:0)||b.t-a.t);
+  return r.length?r.map(x=>`<div class="nt${x.imp?' imp':''}"><b>${x.imp?'Important: ':''}${esc(x.title)}</b>${x.body?`<div>${esc(x.body)}</div>`:''}<small>${fmtT(x.t)}</small></div>`).join(''):'<p class="note">No notices right now.</p>'}
+function renderNotes(){$('#wNotes').innerHTML=notesHTML()}
+let CFG={labs:DEF_LABS,incharge:'',phone:''};
+let gq='';let deptF='';try{deptF=localStorage.getItem('dvcp-dept')||''}catch(e){}
+let db=null,auth=null,U=null,me='',owner=false,editId=null,view='home',names={};
+
+const labs=()=>(CFG.v===2&&CFG.labs&&CFG.labs.length?CFG.labs:DEF_LABS);
+const SPEC={
+ chem:{t:'Chemicals',sub:'Every chemical in the store with stock, rack and expiry.',add:'Add chemical',
+  f:[['name','Chemical name','text',1],['grade','Grade (AR / LR / IP)','text'],['qty','Quantity in stock','number',1],['unit','Unit','unit'],['min','Minimum level (alert)','number'],['loc','Rack / shelf','text'],['expiry','Expiry date','date'],['batch','Batch / lot no','text']],
+  c:[['name','Chemical'],['grade','Grade'],['qty','Stock','n'],['loc','Rack'],['expiry','Expiry'],['batch','Batch']]},
+ glass:{t:'Glassware',sub:'Glassware and apparatus with stock and breakage.',add:'Add glassware',
+  f:[['name','Item name','text',1],['size','Size / capacity','text'],['qty','Quantity in stock','number',1],['unit','Unit','unit'],['min','Minimum level (alert)','number'],['broken','Broken / damaged','number'],['loc','Rack / shelf','text']],
+  c:[['name','Item'],['size','Size'],['qty','Stock','n'],['broken','Broken','n'],['loc','Rack']]},
+ inv:{t:'Lab inventory',sub:'Each department keeps its own instruments, equipment and apparatus here: quantity, make, serial no, bill details, condition and calibration. Tap a department to see only its items.',add:'Add lab item',
+  f:[['dept','Department / lab','lab',1],['cat','Category','icat'],['name','Item / instrument name','text',1],['make','Make / company','text'],['model','Model no','text'],['serial','Serial no / ID no','text'],['qty','Quantity','number',1],['unit','Unit','unit'],['cond','Condition','cond'],['pdate','Purchase date','date'],['invoice','Bill / invoice no','text'],['supplier','Supplier','text'],['cost','Cost per unit (₹)','number'],['warranty','Warranty / AMC valid till','date'],['calib','Last calibration date','date'],['calnext','Next calibration due','date'],['room','Room / location','text'],['incharge','Lab in-charge','text'],['remark','Remark','text']],
+  c:[['dept','Department'],['name','Item'],['cat','Category'],['mm','Make / model'],['qty','Qty','n'],['cond','Condition'],['pdate','Purchase date'],['invoice','Bill no'],['calnext','Calibration due']]},
+ issue:{t:'Issue register',sub:'Items issued to labs against an indent. Stock goes down on its own.',add:'Issue an item',
+  f:[['indent','Indent number','text',1],['date','Date','date',1],['kind','Item type','kind'],['itemId','Item','item',1],['qty','Quantity issued','number',1],['receiver','Receiver name','text',1],['lab','Receiving lab','lab',1],['purpose','Purpose / remark','text']],
+  c:[['indent','Indent no'],['date','Date'],['item','Item'],['qty','Qty','n'],['receiver','Receiver'],['lab','Lab'],['by','Entered by']]},
+ receipt:{t:'Stock received',sub:'Purchases and supplies coming into the store. Stock goes up on its own.',add:'Receive stock',
+  f:[['bill','Bill / challan no','text',1],['date','Date','date',1],['supplier','Supplier','text',1],['kind','Item type','kind'],['itemId','Item','item',1],['qty','Quantity received','number',1],['rate','Rate per unit (₹)','number']],
+  c:[['bill','Bill no'],['date','Date'],['supplier','Supplier'],['item','Item'],['qty','Qty','n'],['amt','Amount','n'],['by','Entered by']]},
+ bill:{t:'Bills register',sub:'Every purchase bill with invoice number, purchase date and quantity. Search by invoice no or item name to find any bill instantly.',add:'Add bill entry',
+  f:[['invoice','Invoice / bill number','text',1],['date','Purchase date','date',1],['supplier','Supplier / vendor','text',1],['item','Item name','text',1],['cat','Category','cat'],['qty','Quantity','number',1],['unit','Unit','unit'],['rate','Rate per unit (₹)','number'],['remark','Remark (model no, serial no, etc.)','text']],
+  c:[['invoice','Invoice no'],['date','Purchase date'],['supplier','Supplier'],['item','Item'],['cat','Category'],['qty','Qty','n'],['amt','Amount','n'],['remark','Remark']]},
+ brk:{t:'Breakage register',sub:'Broken glassware, instruments and apparatus: who broke it, in which lab, and what action was taken. Glassware chosen from stock is reduced on its own and added to the broken count.',add:'Record breakage',
+  f:[['date','Date of breakage','date',1],['bkind','Item type','bkind'],['itemId','Item','bitem'],['qty','Quantity broken','number',1],['lab','Lab','lab',1],['brokenBy','Broken by (student / staff name)','text',1],['roll','Roll no / class / batch','text'],['reason','How it broke','text'],['action','Action taken','action'],['fine','Fine collected (₹)','number'],['remark','Remark (instrument ID, serial no, etc.)','text']],
+  c:[['date','Date'],['item','Item'],['bkind','Type'],['qty','Qty','n'],['lab','Lab'],['brokenBy','Broken by'],['roll','Roll no'],['action','Action'],['fine','Fine','n']]}
+};
+const NAV=[['home','Dashboard'],['find','Find any item'],['chemicals','Chemicals','chem'],['glassware','Glassware','glass'],['labs','Lab inventory','inv'],['issue','Issue register','issue'],['receive','Stock received','receipt'],['bills','Bills register','bill'],['breakage','Breakage register','brk'],['reports','Reports'],['activity','Activity log'],['setup','Store setup']];
+
+/* ---------- storage ---------- */
+const LS='dvcp-store-v1';
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in S)S[k]=d[k]||[];if(d.cfg)CFG=d.cfg}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({...S,cfg:CFG}))}catch(e){}}
+async function put(col,o){const i=S[col].findIndex(x=>x.id===o.id);if(i>=0)S[col][i]=o;else S[col].push(o);await db.collection(col).doc(o.id).set(o)}
+async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);await db.collection(col).doc(id).delete()}
+async function log(text){try{await put('log',{id:uid(),t:Date.now(),by:me,text})}catch(e){}}
+
+/* ---------- names ---------- */
+const nm=id=>id?(String(id).split('@')[0]):'—';
+async function resolve(){}
+const who=id=>`<span data-u="${esc(id||'')}">${esc(nm(id))}</span>`;
+
+/* ---------- views ---------- */
+function lowList(){return [...S.chem.map(x=>['Chemical',x]),...S.glass.map(x=>['Glassware',x])].filter(([,x])=>x.min!==''&&x.min!=null&&Number(x.qty)<=Number(x.min))}
+function bars(map,unit){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="note">No entries for this period yet.</p>';const mx=e[0][1]||1;
+  return e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${Math.max(3,v/mx*100)}%"></i><b>${esc(v)}${unit||''}</b></div>`).join('')}
+function vHome(){
+  const low=lowList(),exp=S.chem.filter(x=>x.expiry&&daysTo(x.expiry)<=60),m=today().slice(0,7);
+  const cal=S.inv.filter(x=>x.calnext&&daysTo(x.calnext)<=30),bad=S.inv.filter(x=>x.cond&&x.cond!=='Working');
+  const mi=S.issue.filter(x=>(x.date||'').startsWith(m)),byLab={};mi.forEach(x=>byLab[x.lab]=(byLab[x.lab]||0)+1);
+  const rec=[...S.issue].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,6);
+  return `<h2>Dashboard</h2><p class="sub">Today, ${fmtD(today())}. ${low.length||exp.length?'Some items need attention.':'All stock is above minimum level.'}</p>
+  <div class="mods">${NAV.slice(1).map(([k,l])=>`<a class="mod" href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><b>${l}</b></a>`).join('')}</div>
+  <div class="stats">${[[S.chem.length,'Chemicals'],[S.glass.length,'Glassware items'],[S.inv.length,'Lab inventory items'],[mi.length,'Issues this month'],[low.length,'Low stock',low.length?'alert':''],[exp.length,'Expired / expiring',exp.length?'warn':''],[S.glass.reduce((a,x)=>a+(Number(x.broken)||0),0),'Broken glassware']].map(([b,s,c])=>`<div class="stat ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  ${low.length||exp.length||cal.length||bad.length?`<ul class="alerts">${[...cal.map(x=>`<li><b>Calibration ${daysTo(x.calnext)<0?'overdue':'due'}:</b> ${esc(x.name)} (${esc(x.dept)}) on ${fmtD(x.calnext)}</li>`),...bad.map(x=>`<li><b>${esc(x.cond)}:</b> ${esc(x.name)} (${esc(x.dept)})</li>`),...low.map(([t,x])=>`<li><b>Low stock:</b> ${esc(x.name)} (${t}) — ${esc(x.qty)} ${esc(x.unit||'')} left</li>`),...exp.map(x=>`<li><b>${daysTo(x.expiry)<0?'Expired':'Expiring'}:</b> ${esc(x.name)} on ${fmtD(x.expiry)}</li>`)].slice(0,10).join('')}</ul>`:''}
+  <div class="cols"><div class="panel"><h3>Issues this month by lab</h3>${bars(byLab)}</div>
+  <div class="panel"><h3>Recent issues</h3>${rec.length?`<table class="stack"><thead><tr><th>Date</th><th>Item</th><th class="n">Qty</th><th>Lab</th></tr></thead><tbody>${rec.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${esc(x.item)}</td><td class="n">${esc(x.qty)} ${esc(x.unit)}</td><td>${esc(x.lab)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No issues recorded yet. <a href="#issue">Issue an item</a>.</p>'}</div></div>`;
+}
+function field([k,l,t,req],v,kind){
+  const r=req?' required':'';
+  if(t==='unit')return `<label>${l}<select name="${k}">${UNITS.map(u=>`<option${u===v?' selected':''}>${u}</option>`).join('')}</select></label>`;
+  if(t==='lab')return `<label>${l}<select name="${k}"${r}><option value="">Choose lab</option>${labs().map(u=>`<option${u===v?' selected':''}>${esc(u)}</option>`).join('')}</select></label>`;
+  if(t==='kind')return `<label>${l}<select name="kind" id="kind"><option value="chem">Chemical</option><option value="glass"${kind==='glass'?' selected':''}>Glassware</option></select></label>`;
+  if(t==='item')return `<label>${l}<select name="itemId" id="itemSel"${r}></select></label>`;
+  if(t==='icat')return `<label>${l}<select name="${k}">${ICATS.map(u=>`<option${u===v?' selected':''}>${esc(u)}</option>`).join('')}</select></label>`;
+  if(t==='cond')return `<label>${l}<select name="${k}">${CONDS.map(u=>`<option${u===v?' selected':''}>${u}</option>`).join('')}</select></label>`;
+  if(t==='bkind')return `<label>${l}<select name="bkind" id="bkind">${Object.entries(BK).map(([k2,v2])=>`<option value="${k2}">${v2}</option>`).join('')}</select></label>`;
+  if(t==='bitem')return `<label id="gWrap">Glassware item (from stock)<select name="itemId" id="itemSel"></select></label><label id="nWrap" hidden>Item name<input name="itemName" id="bname" placeholder="e.g. UV spectrophotometer, pH meter"></label>`;
+  if(t==='action')return `<label>${l}<select name="${k}">${ACTS.map(u=>`<option${u===v?' selected':''}>${u}</option>`).join('')}</select></label>`;
+  if(t==='cat')return `<label>${l}<select name="${k}">${CATS.map(u=>`<option${u===v?' selected':''}>${u}</option>`).join('')}</select></label>`;
+  return `<label>${l}<input name="${k}" type="${t}"${t==='number'?' min="0" step="any" inputmode="decimal"':''} value="${esc(v??'')}"${r}></label>`;
+}
+function fillItems(kind,sel){
+  const s=$('#itemSel');if(!s)return;const list=[...S[kind]].sort((a,b)=>a.name.localeCompare(b.name));
+  s.innerHTML=list.length?'<option value="">Choose item</option>'+list.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}${x.size?' '+esc(x.size):''} — ${esc(x.qty)} ${esc(x.unit||'')}</option>`).join(''):`<option value="">Add ${kind==='glass'?'glassware':'chemicals'} first</option>`;
+}
+function rowsOf(col){
+  const q=($('#q')?.value||'').trim().toLowerCase();let r=[...S[col]];
+  if(col==='inv'&&deptF)r=r.filter(x=>x.dept===deptF);
+  if(q)r=r.filter(x=>Object.values(x).join(' ').toLowerCase().includes(q));
+  return col==='issue'||col==='receipt'||col==='bill'||col==='brk'?r.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0)):r.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+}
+function cell(col,x,k){
+  const stock=col==='chem'||col==='glass';
+  if(k==='qty'){const low=stock&&x.min!==''&&x.min!=null&&Number(x.qty)<=Number(x.min);return `${esc(x.qty)} ${esc(x.unit||'')}${low?' <span class="tag low">Low</span>':''}`}
+  if(k==='expiry'){const d=daysTo(x.expiry);return x.expiry?`${fmtD(x.expiry)}${d<0?' <span class="tag low">Expired</span>':d<=60?' <span class="tag exp">Soon</span>':''}`:''}
+  if(k==='date')return fmtD(x.date);
+  if(k==='amt')return x.rate?money(x.rate*x.qty):'';
+  if(k==='mm')return esc([x.make,x.model].filter(Boolean).join(' '));
+  if(k==='pdate')return fmtD(x.pdate);
+  if(k==='cond')return !x.cond||x.cond==='Working'?esc(x.cond||''):`<span class="tag ${x.cond==='Under repair'?'exp':'low'}">${esc(x.cond)}</span>`;
+  if(k==='calnext'){const d=daysTo(x.calnext);return x.calnext?`${fmtD(x.calnext)}${d<0?' <span class="tag low">Overdue</span>':d<=30?' <span class="tag exp">Soon</span>':''}`:''}
+  if(k==='fine')return x.fine?money(x.fine):'';
+  if(k==='bkind')return esc(BK[x.bkind]||x.bkind);
+  if(k==='action')return x.action==='Pending'?'<span class="tag exp">Pending</span>':esc(x.action);
+  if(k==='by')return who(x.by);
+  return esc(x[k]);
+}
+function vTable(col){
+  const sp=SPEC[col],tx=col==='issue'||col==='receipt',cur=editId?S[col].find(x=>x.id===editId)||{}:{};
+  if(tx||col==='bill'||col==='brk')cur.date=cur.date||today();
+  const billSum=col==='bill'&&S.bill.length?`<div class="stats" style="margin-bottom:18px"><div class="stat"><b>${new Set(S.bill.map(x=>x.invoice)).size}</b><span>Bills</span></div><div class="stat"><b>${S.bill.length}</b><span>Item entries</span></div><div class="stat"><b>${money(S.bill.reduce((a,x)=>a+(Number(x.rate)||0)*Number(x.qty),0))}</b><span>Total purchase value</span></div></div>`:'';
+  if(col==='inv'&&!editId){cur.unit=cur.unit||'pcs';cur.dept=cur.dept||deptF}
+  if((col==='bill'||col==='glass')&&!editId)cur.unit=cur.unit||'pcs';
+  const deptSum=col==='inv'?`<div class="mods"><button type="button" class="mod" data-dept="" style="text-align:left;cursor:pointer;${deptF?'':'outline:2px solid var(--blue)'}"><b>All departments</b><span class="note">${S.inv.length} items</span></button>${labs().map(d=>{const r=S.inv.filter(x=>x.dept===d),bad=r.filter(x=>x.cond&&x.cond!=='Working').length;return `<button type="button" class="mod" data-dept="${esc(d)}" style="text-align:left;cursor:pointer;${deptF===d?'outline:2px solid var(--blue)':''}"><b>${esc(d)}</b><span class="note">${r.length} items · ${r.reduce((a,x)=>a+(Number(x.qty)||0),0)} qty${bad?` · <span style="color:var(--red)">${bad} not working</span>`:''}</span></button>`}).join('')}</div>`:'';
+  const mm=today().slice(0,7),bm=S.brk.filter(x=>(x.date||'').startsWith(mm));
+  const brkSum=col==='brk'&&S.brk.length?`<div class="stats" style="margin-bottom:18px"><div class="stat"><b>${bm.length}</b><span>Breakages this month</span></div><div class="stat"><b>${bm.reduce((a,x)=>a+Number(x.qty),0)}</b><span>Items broken this month</span></div><div class="stat ${S.brk.some(x=>x.action==='Pending')?'warn':''}"><b>${S.brk.filter(x=>x.action==='Pending').length}</b><span>Action pending</span></div><div class="stat"><b>${money(S.brk.reduce((a,x)=>a+(Number(x.fine)||0),0))}</b><span>Total fine collected</span></div></div>`:'';
+  return `<h2>${sp.t}</h2><p class="sub">${sp.sub}</p>${billSum}${brkSum}${deptSum}<div class="grid">
+  <form id="f" autocomplete="off"><h3>${editId?'Edit entry':sp.add}</h3>${sp.f.map(f=>field(f,cur[f[0]])).join('')}
+   <div class="row2"><button class="btn" type="submit">${editId?'Save changes':tx?(col==='issue'?'Issue & update stock':'Receive & add stock'):'Add to register'}</button>${editId?'<button class="btn ghost" type="button" id="cancel">Cancel</button>':''}</div>
+   <p class="msg" id="fmsg"></p></form>
+  <div><div class="tools">${col==='inv'?`<select id="dept" aria-label="Department"><option value="">All departments</option>${labs().map(d=>`<option${d===deptF?' selected':''}>${esc(d)}</option>`).join('')}</select>`:''}<input id="q" type="search" placeholder="Search…" aria-label="Search"><button class="btn ghost" type="button" data-copy="${col}">Copy as CSV</button>${col==='inv'?'<button class="btn ghost" type="button" data-full="1">Copy full details</button>':''}</div><p class="msg" id="cmsg"></p><div id="list"></div></div></div>`;
+}
+function renderList(col){
+  const sp=SPEC[col],r=rowsOf(col),L=$('#list');if(!L)return;
+  if(!S[col].length){L.innerHTML=`<div class="empty">No entries yet. Use the form to add the first one.</div>`;return}
+  if(!r.length){L.innerHTML='<div class="empty">Nothing matches your search.</div>';return}
+  const stock=col==='chem'||col==='glass';
+  L.innerHTML=`<table class="stack"><thead><tr>${sp.c.map(([,l,n])=>`<th${n?' class="n"':''}>${l}</th>`).join('')}<th></th></tr></thead><tbody>${
+   r.map(x=>`<tr>${sp.c.map(([k,,n])=>`<td${n?' class="n"':''}>${cell(col,x,k)}</td>`).join('')}<td><div class="acts">${col==='bill'||col==='inv'?`<button class="btn ghost sm" data-ph="${col}:${esc(x.id)}">Photos${x.ph?' ('+esc(x.ph)+')':''}</button>`:''}${stock||col==='bill'||col==='inv'?`<button class="btn ghost sm" data-e="${esc(x.id)}">Edit</button>`:''}${owner?`<button class="btn del sm" data-d="${esc(x.id)}">Delete</button>`:''}</div></td></tr>`).join('')}</tbody></table>`;
+  resolve(r.map(x=>x.by));
+}
+function vReports(){
+  const m=$('#rm')?.value||today().slice(0,7);
+  const is=S.issue.filter(x=>(x.date||'').startsWith(m)),rc=S.receipt.filter(x=>(x.date||'').startsWith(m));
+  const byLab={},byItem={};is.forEach(x=>{byLab[x.lab]=(byLab[x.lab]||0)+1;const k=x.item+'|'+x.unit;byItem[k]=(byItem[k]||0)+Number(x.qty)});
+  const val=rc.reduce((a,x)=>a+(Number(x.rate)||0)*Number(x.qty),0);
+  return `<h2>Reports</h2><p class="sub">Monthly summary for the principal or HOD.</p>
+  <div class="tools"><label style="flex:0 1 220px">Month<input type="month" id="rm" value="${esc(m)}"></label><button class="btn ghost" type="button" id="rcopy" style="align-self:end">Copy report</button></div><p class="msg" id="cmsg"></p>
+  <div class="stats"><div class="stat"><b>${is.length}</b><span>Issue entries</span></div><div class="stat"><b>${new Set(is.map(x=>x.indent)).size}</b><span>Indents</span></div><div class="stat"><b>${rc.length}</b><span>Receipts</span></div><div class="stat"><b>${money(val)}</b><span>Purchase value</span></div><div class="stat"><b>${S.brk.filter(x=>(x.date||'').startsWith(m)).length}</b><span>Breakages</span></div><div class="stat"><b>${money(S.brk.filter(x=>(x.date||'').startsWith(m)).reduce((a,x)=>a+(Number(x.fine)||0),0))}</b><span>Fine collected</span></div></div>
+  <div class="cols"><div class="panel"><h3>Issues by lab</h3>${bars(byLab)}</div>
+  <div class="panel"><h3>Item-wise consumption</h3>${Object.keys(byItem).length?`<table><thead><tr><th>Item</th><th class="n">Total issued</th></tr></thead><tbody>${Object.entries(byItem).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const [i,u]=k.split('|');return `<tr><td>${esc(i)}</td><td class="n">${esc(+v.toFixed(3))} ${esc(u)}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nothing issued this month.</p>'}</div></div>`;
+}
+function vActivity(){
+  const r=[...S.log].sort((a,b)=>b.t-a.t).slice(0,150);
+  setTimeout(()=>resolve(r.map(x=>x.by)));
+  return `<h2>Activity log</h2><p class="sub">Who did what, newest first.</p>${r.length?`<table class="stack"><thead><tr><th>Time</th><th>Person</th><th>Action</th></tr></thead><tbody>${r.map(x=>`<tr><td style="white-space:nowrap">${fmtT(x.t)}</td><td>${who(x.by)}</td><td>${esc(x.text)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No activity yet.</div>'}`;
+}
+function vSetup(){
+  const dis=owner?'':' disabled';
+  return `<h2>Store setup</h2><p class="sub">${owner?'Only you, the store in-charge, can change these.':'Only the store in-charge can change these.'}</p>
+  <div class="grid"><form id="sf"><h3>Store details</h3>
+   <label>Store in-charge name<input name="incharge" value="${esc(CFG.incharge)}"${dis}></label>
+   <label>Contact number<input name="phone" inputmode="tel" value="${esc(CFG.phone)}"${dis}></label>
+   <label>Departments / labs (one per line)<textarea name="labs" rows="8" style="font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"${dis}>${esc(labs().join('\n'))}</textarea></label>
+   <button class="btn" type="submit"${dis}>Save setup</button><p class="msg" id="fmsg"></p></form>
+  <div class="panel"><h3>Staff accounts</h3><p class="note">Staff log in with an email and password. To add a staff member, open Firebase console → Authentication → Add user. Staff can add, issue and receive stock; only admin emails can delete entries or change setup.</p>
+  <p class="note">Data is kept online, so every invited person sees the same register on phone or computer.</p></div></div>
+  <h3 style="margin:28px 0 12px;font-size:22px">Backup</h3><p class="sub">Copy all data and keep it safe, for example in a Google Doc or WhatsApp message to yourself. Do this every week.</p>
+  <div class="grid"><div class="panel"><h3>Full backup</h3><p class="note">Copies chemicals, glassware, lab inventory, issues, receipts, bills, breakage, notices and setup in one go.</p><button class="btn" type="button" id="bk">Copy full backup</button><p class="msg" id="bkmsg"></p></div>
+  <form id="rf"><h3>Restore / import data</h3><p class="note">Choose a backup or import file (.json), or paste a backup below. Entries with the same id are replaced; nothing is deleted.</p>
+   <label>Import file<input type="file" id="rfile" accept=".json,.txt,application/json,text/plain"${dis}></label>
+   <textarea name="data" rows="5" style="font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"${dis}></textarea>
+   <button class="btn" type="submit"${dis}>Restore</button><p class="msg" id="rmsg"></p></form></div>
+  <h3 style="margin:28px 0 12px;font-size:22px">Notice board</h3><p class="sub">Notices show on the sign-in page for all staff.</p>
+  <div class="grid"><form id="nf"><h3>Post a notice</h3>
+   <label>Title<input name="title" required maxlength="120"${dis}></label>
+   <label>Details<input name="body" maxlength="400"${dis}></label>
+   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="imp" style="width:22px;min-height:22px"${dis}> Mark as important</label>
+   <button class="btn" type="submit"${dis}>Post notice</button><p class="msg" id="nmsg"></p></form>
+  <div>${S.notice.length?`<table class="stack"><thead><tr><th>Notice</th><th>Posted</th><th></th></tr></thead><tbody>${[...S.notice].sort((a,b)=>b.t-a.t).map(x=>`<tr><td><b>${esc(x.title)}</b>${x.body?'<br>'+esc(x.body):''}</td><td style="white-space:nowrap">${fmtT(x.t)}</td><td>${owner?`<button class="btn del sm" data-nd="${esc(x.id)}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No notices posted.</div>'}</div></div>`;
+}
+
+/* ---------- find any item ---------- */
+const keyOf=s=>String(s||'').trim().toLowerCase();
+function allRecs(){const R=[],a=(src,n,x)=>R.push({src,n,k:keyOf(n),x});
+  S.inv.forEach(x=>a('inv',x.name,x));S.bill.forEach(x=>a('bill',x.item,x));S.receipt.forEach(x=>a('receipt',x.item,x));
+  S.glass.forEach(x=>a('glass',x.name+(x.size?' '+x.size:''),x));S.chem.forEach(x=>a('chem',x.name,x));S.brk.forEach(x=>a('brk',x.item,x));
+  return R.filter(r=>r.k)}
+function billsOf(rs){const g=s=>rs.filter(r=>r.src===s).map(r=>r.x);
+  const linked=S.bill.filter(b=>b.invoice&&g('inv').some(x=>b.invoice===x.invoice||(x.remark||'').includes(b.invoice)));
+  const allB=[...new Map([...g('bill'),...linked].map(b=>[b.id,b])).values()];
+  const B=[...allB.map(x=>({id:x.id,ph:x.ph,no:x.invoice,date:x.date,sup:x.supplier,qty:x.qty,unit:x.unit,rate:x.rate,src:'Bills register'})),...g('receipt').map(x=>({no:x.bill,date:x.date,sup:x.supplier,qty:x.qty,unit:x.unit,rate:x.rate,src:'Stock received'}))];
+  g('inv').forEach(x=>{if((x.invoice||x.pdate)&&!B.some(b=>b.no===x.invoice))B.push({no:x.invoice,date:x.pdate,sup:x.supplier,qty:x.qty,unit:x.unit,rate:x.cost,src:'Lab entry, '+x.dept})});
+  return B.sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function profile(rs){
+  const n=rs[0].n,g=s=>rs.filter(r=>r.src===s).map(r=>r.x),inv=g('inv'),st=[...g('glass'),...g('chem')],bk=g('brk'),B=billsOf(rs);
+  const sum=a=>a.reduce((t,x)=>t+(Number(x.qty)||0),0),unit=(inv[0]||st[0]||g('bill')[0]||{}).unit||'';
+  const cat=(inv[0]||g('bill')[0]||{}).cat||(g('glass').length?'Glassware':g('chem').length?'Chemical':'');
+  const tiles=[inv.length&&[sum(inv)+' '+unit,'In labs'],st.length&&[sum(st)+' '+unit,'In store'],[B.length,'Bills found'],[sum(bk),'Broken',sum(bk)?'alert':'']].filter(Boolean);
+  return `<article class="pc"><div class="pch"><div><h3>${esc(n)}</h3><p class="note">${esc(cat)}${B[0]&&B[0].date?` · Last purchased ${fmtD(B[0].date)}`:''}${B[0]&&B[0].no?` · ${/^(bill|invoice|tax|retail|quotation)/i.test(B[0].no)?'':'Invoice '}${esc(B[0].no)}`:''}</p></div><button class="btn ghost sm" type="button" data-pcopy="${esc(rs[0].k)}">Copy details</button></div>
+  <div class="stats">${tiles.map(([b,s,c])=>`<div class="stat ${c||''}"><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div>
+  <h4>Photos</h4><div class="pcph" data-refs="${esc(JSON.stringify([...inv.map(x=>['inv:'+x.id,'Instrument'+(inv.length>1?' · '+x.dept:'')]),...B.filter(b=>b.id).map(b=>['bill:'+b.id,String(b.no||'Bill')])]))}"><p class="note">Loading photos…</p></div>
+  ${inv.length?`<h4>Where it is</h4><table class="stack"><thead><tr><th>Department</th><th class="n">Qty</th><th>Make / model</th><th>Serial no</th><th>Condition</th><th>Warranty till</th><th>Calibration due</th><th></th></tr></thead><tbody>${inv.map(x=>`<tr><td>${esc(x.dept)}${x.room?' · '+esc(x.room):''}</td><td class="n">${cell('inv',x,'qty')}</td><td>${cell('inv',x,'mm')}</td><td>${esc(x.serial)}</td><td>${cell('inv',x,'cond')}</td><td>${fmtD(x.warranty)}</td><td>${cell('inv',x,'calnext')}</td><td><button class="btn ghost sm" type="button" data-ph="inv:${esc(x.id)}">Photos${x.ph?' ('+esc(x.ph)+')':''}</button></td></tr>`).join('')}</tbody></table>`:''}
+  ${st.length?`<h4>In store</h4><table class="stack"><thead><tr><th>Item</th><th class="n">Stock</th><th>Rack</th></tr></thead><tbody>${st.map(x=>`<tr><td>${esc(x.name)}${x.size?' '+esc(x.size):''}</td><td class="n">${esc(x.qty)} ${esc(x.unit||'')}</td><td>${esc(x.loc)}</td></tr>`).join('')}</tbody></table>`:''}
+  <h4>Bills and purchase</h4>${B.length?`<table class="stack"><thead><tr><th>Invoice no</th><th>Purchase date</th><th>Supplier</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th>Recorded in</th><th></th></tr></thead><tbody>${B.map(b=>`<tr><td><b>${esc(b.no)}</b></td><td>${fmtD(b.date)}</td><td>${esc(b.sup)}</td><td class="n">${esc(b.qty)} ${esc(b.unit||'')}</td><td class="n">${b.rate?money(b.rate):''}</td><td class="n">${b.rate?money(b.rate*b.qty):''}</td><td>${esc(b.src)}</td><td>${b.id?`<button class="btn ghost sm" type="button" data-ph="bill:${esc(b.id)}">Bill photo${b.ph?' ('+esc(b.ph)+')':''}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No bill recorded for this item yet. Add it in the Bills register with the same item name.</p>'}
+  ${bk.length?`<h4>Breakage history</h4><table class="stack"><thead><tr><th>Date</th><th class="n">Qty</th><th>Lab</th><th>Broken by</th><th>Action</th></tr></thead><tbody>${bk.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="n">${esc(x.qty)}</td><td>${esc(x.lab)}</td><td>${esc(x.brokenBy)}</td><td>${cell('brk',x,'action')}</td></tr>`).join('')}</tbody></table>`:''}
+  </article>`}
+function profText(k){const rs=allRecs().filter(r=>r.k===k);if(!rs.length)return '';const L=[rs[0].n];
+  rs.forEach(({src,x})=>{if(src==='inv')L.push(`${x.dept}: ${x.qty} ${x.unit||''}${x.make||x.model?', '+[x.make,x.model].filter(Boolean).join(' '):''}${x.serial?', serial '+x.serial:''}${x.cond?', '+x.cond:''}`);
+   if(src==='glass'||src==='chem')L.push(`In store: ${x.qty} ${x.unit||''}`);
+   if(src==='brk')L.push(`Broken ${fmtD(x.date)}: ${x.qty} in ${x.lab} by ${x.brokenBy} (${x.action})`)});
+  billsOf(rs).forEach(b=>L.push(`Bill ${b.no||'-'}, purchase date ${fmtD(b.date)||'-'}, ${b.sup||''}, qty ${b.qty} ${b.unit||''}${b.rate?', amount '+money(b.rate*b.qty):''}`));
+  return L.join('\n')}
+function vFind(){return `<h2>Find any item</h2><p class="sub">Type an instrument name, serial no, invoice no or supplier. Its bill, purchase date, invoice number, quantity in every lab and condition show together.</p>
+  <div class="tools"><input id="gq" type="search" placeholder="e.g. pH meter, invoice no, serial no" value="${esc(gq)}" aria-label="Search all records" enterkeyhint="search"></div><p class="msg" id="cmsg"></p><div id="fres"></div>`}
+function renderFind(){
+  const F=$('#fres');if(!F)return;const q=gq.trim().toLowerCase(),R=allRecs();
+  if(!q){const names=[...new Map(R.map(r=>[r.k,r.n])).values()].sort((a,b)=>a.localeCompare(b));
+    F.innerHTML=names.length?`<p class="note">All items, A to Z (${names.length}). Tap one to open its full details.</p><div class="chips">${names.slice(0,300).map(n=>`<button type="button" class="btn ghost sm" data-find="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'<div class="empty">Nothing recorded yet. Add items in Lab inventory, Bills register or Glassware first.</div>';return}
+  const keys=[...new Set(R.filter(r=>(r.n+' '+Object.values(r.x).join(' ')).toLowerCase().includes(q)).map(r=>r.k))];
+  if(!keys.length){F.innerHTML='<div class="empty">No item, bill or serial number matches this search.</div>';return}
+  setTimeout(()=>document.querySelectorAll('#fres .pcph').forEach(fillPcph));
+  F.innerHTML=`<p class="note">${keys.length} item${keys.length>1?'s':''} found${keys.length>20?', showing the first 20':''}.</p>`+keys.slice(0,20).map(k=>profile(R.filter(r=>r.k===k))).join('')}
+
+function go(){
+  const h=location.hash.slice(1);view=NAV.some(n=>n[0]===h)?h:'home';editId=null;draw();
+}
+function draw(){
+  $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${l}</a>`).join('');
+  const n=NAV.find(x=>x[0]===view),col=n[2];
+  $('#view').innerHTML=view==='home'?vHome():view==='find'?vFind():col?vTable(col):view==='reports'?vReports():view==='activity'?vActivity():vSetup();
+  if(col){renderList(col);if($('#dept'))$('#dept').onchange=e=>{deptF=e.target.value;try{localStorage.setItem('dvcp-dept',deptF)}catch(_){}draw()};if($('#itemSel')){if(col==='brk'){fillItems('glass');const tg=()=>{const g=$('#bkind').value==='glass';$('#gWrap').hidden=!g;$('#nWrap').hidden=g;$('#itemSel').required=g;$('#bname').required=!g};$('#bkind').onchange=tg;tg()}else{fillItems('chem');$('#kind').onchange=e=>fillItems(e.target.value)}}$('#q').oninput=()=>renderList(col);const c=$('#cancel');if(c)c.onclick=()=>{editId=null;draw()}}
+  if(view==='reports')$('#rm').onchange=draw;
+  if(view==='find'){$('#gq').oninput=e=>{gq=e.target.value;$('#topq').value=gq;renderFind()};renderFind()}
+}
+function refresh(col){
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('form'))return; // don't disturb typing
+  const n=NAV.find(x=>x[0]===view);if(view==='find'){renderFind();return}if(n[2]&&n[2]===col)renderList(col);else if(!n[2])draw();
+}
+
+/* ---------- events ---------- */
+$('#view').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,fd=Object.fromEntries(new FormData(f)),msg=$('#fmsg');msg.className='msg';msg.textContent='Saving…';
+  const col=(NAV.find(x=>x[0]===view)||[])[2];
+  try{
+    if(f.id==='rf'){const m=$('#rmsg');let d;try{d=JSON.parse(fd.data)}catch(x){throw 'This is not a valid backup.'}
+      if(!d||d.app!=='dvcp-store')throw 'This is not a backup from this website.';let n=0;
+      for(const col of ['chem','glass','inv','issue','receipt','bill','brk','notice','log'])for(const o of (d[col]||[])){if(o&&o.id){await put(col,o);n++}}
+      if(d.cfg){CFG={...CFG,...d.cfg};await db.collection('cfg').doc('main').set(CFG)}
+      await log('Restored backup ('+n+' entries)');draw();$('#rmsg').textContent='Restored '+n+' entries.';return}
+    if(f.id==='nf'){const m=$('#nmsg');await put('notice',{id:uid(),t:Date.now(),by:me,title:fd.title.trim(),body:(fd.body||'').trim(),imp:!!fd.imp});await log('Posted notice: '+fd.title.trim());renderNotes();draw();return}
+    if(f.id==='sf'){CFG={...CFG,v:2,incharge:fd.incharge.trim(),phone:fd.phone.trim(),labs:fd.labs.split('\n').map(s=>s.trim()).filter(Boolean)};
+      await db.collection('cfg').doc('main').set(CFG);await log('Updated store setup');msg.textContent='Saved.';return}
+    if(col==='issue'||col==='receipt'){
+      const kind=fd.kind,it=S[kind].find(x=>x.id===fd.itemId),q=Number(fd.qty);
+      if(!it)throw 'Choose an item.';if(!(q>0))throw 'Enter a quantity above 0.';
+      if(col==='issue'&&q>Number(it.qty))throw `Only ${it.qty} ${it.unit||''} in stock.`;
+      const nq=+(Number(it.qty)+(col==='issue'?-q:q)).toFixed(3),label=it.name+(it.size?' '+it.size:'');
+      await put(kind,{...it,qty:nq});
+      const base={id:uid(),t:Date.now(),by:me,date:fd.date,kind,itemId:it.id,item:label,qty:q,unit:it.unit||''};
+      if(col==='issue'){await put('issue',{...base,indent:fd.indent.trim(),receiver:fd.receiver.trim(),lab:fd.lab,purpose:fd.purpose.trim()});await log(`Issued ${q} ${it.unit||''} ${label} to ${fd.lab} (indent ${fd.indent.trim()})`)}
+      else{await put('receipt',{...base,bill:fd.bill.trim(),supplier:fd.supplier.trim(),rate:fd.rate===''?0:Number(fd.rate)});await log(`Received ${q} ${it.unit||''} ${label} from ${fd.supplier.trim()} (bill ${fd.bill.trim()})`)}
+      draw();$('#fmsg').textContent=`Done. ${label} stock is now ${nq} ${it.unit||''}.`;return;
+    }
+    if(col==='inv'){
+      const old=editId?S.inv.find(x=>x.id===editId):null;
+      const o={...(old||{}),...fd,id:editId||uid(),t:old?.t||Date.now(),by:old?.by||me,name:fd.name.trim(),qty:Number(fd.qty)||0,cost:fd.cost===''?'':Number(fd.cost)};
+      await put('inv',o);await log(`${old?'Edited':'Added'} ${o.dept} item: ${o.qty} ${o.unit} ${o.name}`);
+      editId=null;draw();$('#fmsg').textContent='Saved.';return;
+    }
+    if(col==='brk'){
+      const q=Number(fd.qty);if(!(q>0))throw 'Enter a quantity above 0.';
+      let label,unit='',itemId='',nq=null;
+      if(fd.bkind==='glass'){const it=S.glass.find(x=>x.id===fd.itemId);if(!it)throw 'Choose a glassware item.';if(q>Number(it.qty))throw `Only ${it.qty} ${it.unit||''} in stock.`;
+        label=it.name+(it.size?' '+it.size:'');unit=it.unit||'';itemId=it.id;nq=+(Number(it.qty)-q).toFixed(3);
+        await put('glass',{...it,qty:nq,broken:(Number(it.broken)||0)+q})}
+      else{label=(fd.itemName||'').trim();if(!label)throw 'Enter the item name.'}
+      const brokenBy=fd.brokenBy.trim();
+      await put('brk',{id:uid(),t:Date.now(),by:me,date:fd.date,bkind:fd.bkind,itemId,item:label,qty:q,unit,lab:fd.lab,brokenBy,roll:(fd.roll||'').trim(),reason:(fd.reason||'').trim(),action:fd.action,fine:fd.fine===''?0:Number(fd.fine),remark:(fd.remark||'').trim()});
+      await log(`Breakage: ${q} ${unit} ${label} in ${fd.lab}, broken by ${brokenBy}`);
+      draw();$('#fmsg').textContent=nq!==null?`Breakage recorded. ${label} stock is now ${nq} ${unit}.`:'Breakage recorded.';return;
+    }
+    if(col==='bill'){
+      const old=editId?S.bill.find(x=>x.id===editId):null,q=Number(fd.qty);
+      if(!(q>0))throw 'Enter a quantity above 0.';
+      const o={...(old||{}),id:editId||uid(),t:old?.t||Date.now(),by:old?.by||me,invoice:fd.invoice.trim(),date:fd.date,supplier:fd.supplier.trim(),item:fd.item.trim(),cat:fd.cat,qty:q,unit:fd.unit,rate:fd.rate===''?0:Number(fd.rate),remark:(fd.remark||'').trim()};
+      await put('bill',o);await log(`${old?'Edited':'Added'} bill ${o.invoice}: ${o.qty} ${o.unit} ${o.item}`);
+      editId=null;draw();$('#fmsg').textContent='Bill saved.';return;
+    }
+    const old=editId?S[col].find(x=>x.id===editId):null;
+    const o={...(old||{}),...fd,id:editId||uid(),name:fd.name.trim(),qty:Number(fd.qty)||0};
+    if('min' in fd)o.min=fd.min===''?'':Number(fd.min);if('broken' in fd)o.broken=Number(fd.broken)||0;
+    if(!old&&S[col].some(x=>x.name.toLowerCase()===o.name.toLowerCase()&&(x.size||'')===(o.size||'')))throw 'This item is already in the register. Use Edit to change it.';
+    await put(col,o);await log(`${old?'Edited':'Added'} ${col==='chem'?'chemical':'glassware'}: ${o.name}${o.size?' '+o.size:''}`);
+    editId=null;draw();$('#fmsg').textContent='Saved.';
+  }catch(err){msg.className='msg err';msg.textContent=typeof err==='string'?err:'Could not save. Check your connection and try again.'}
+});
+$('#view').addEventListener('click',async e=>{
+  const im=e.target.closest('[data-phopen]');if(im){const r=im.dataset.phopen,i=r.indexOf(':');openPh(r.slice(0,i),r.slice(i+1));return}
+  const b=e.target.closest('button');if(!b)return;const col=(NAV.find(x=>x[0]===view)||[])[2];
+  if(b.dataset.ph){const i=b.dataset.ph.indexOf(':');openPh(b.dataset.ph.slice(0,i),b.dataset.ph.slice(i+1));return}
+  if(b.dataset.find){gq=b.dataset.find;$('#gq').value=gq;$('#topq').value=gq;renderFind();scrollTo({top:0,behavior:'smooth'});return}
+  if(b.dataset.pcopy){try{await navigator.clipboard.writeText(profText(b.dataset.pcopy));$('#cmsg').textContent='Details copied. Paste them in WhatsApp, Word or Excel.'}catch(err){$('#cmsg').textContent='Copy was blocked by the browser.'}return}
+  if(b.dataset.dept!==undefined){deptF=b.dataset.dept;try{localStorage.setItem('dvcp-dept',deptF)}catch(_){}draw();return}
+  if(b.dataset.e){editId=b.dataset.e;draw();$('#f').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.id==='bk'){const d={app:'dvcp-store',date:today(),cfg:CFG};for(const k of ['chem','glass','inv','issue','receipt','bill','brk','notice','log'])d[k]=S[k];
+    try{await navigator.clipboard.writeText(JSON.stringify(d));$('#bkmsg').textContent='Backup copied ('+fmtD(today())+'). Paste it somewhere safe.'}catch(err){$('#bkmsg').textContent='Copy was blocked by the browser.'}return}
+  if(b.dataset.nd){try{await del('notice',b.dataset.nd);renderNotes();draw()}catch(err){b.textContent='Failed'}return}
+  if(b.dataset.d){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirm?';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
+    const x=S[col].find(y=>y.id===b.dataset.d);
+    try{await del(col,b.dataset.d);await log(`Deleted ${SPEC[col].t.toLowerCase()} entry: ${x?(x.name||x.item):''}`);renderList(col)}catch(err){b.textContent='Failed'}
+    return}
+  let csv='';const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  if(b.dataset.copy){const sp=SPEC[col];csv=[sp.c.map(c=>q(c[1])).join(','),...rowsOf(col).map(x=>sp.c.map(([k])=>q(k==='qty'?x.qty+' '+(x.unit||''):k==='by'?nm(x.by):k==='amt'?(x.rate?x.rate*x.qty:''):k==='mm'?[x.make,x.model].filter(Boolean).join(' '):k==='bkind'?(BK[x.bkind]||x.bkind):x[k])).join(','))].join('\n')}
+  if(b.dataset.full){const F=SPEC.inv.f;csv=[F.map(f=>q(f[1])).join(','),...rowsOf('inv').map(x=>F.map(([k])=>q(x[k])).join(','))].join('\n')}
+  if(b.id==='rcopy'){const m=$('#rm').value;csv=['Date,Indent,Item,Qty,Unit,Receiver,Lab',...S.issue.filter(x=>(x.date||'').startsWith(m)).map(x=>[fmtD(x.date),x.indent,x.item,x.qty,x.unit,x.receiver,x.lab].map(q).join(','))].join('\n')}
+  if(csv){try{await navigator.clipboard.writeText(csv);$('#cmsg').textContent='Copied. Paste it into Excel or Google Sheets.'}catch(err){$('#cmsg').textContent='Copy was blocked by the browser.'}}
+});
+$('#topq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();gq=e.target.value;if(view==='find'&&$('#gq')){$('#gq').value=gq;renderFind()}else location.hash='find'});
+$('#view').addEventListener('change',async e=>{if(e.target.id!=='rfile'||!e.target.files[0])return;const t=await e.target.files[0].text();const f=$('#rf');f.data.value=t;$('#rmsg').className='msg';$('#rmsg').textContent='File loaded. Now press Restore.'});
+async function fillPcph(el){let refs=[];try{refs=JSON.parse(el.dataset.refs||'[]')}catch(e){}
+  if(!refs.length){el.innerHTML='<p class="note">No instrument or bill entry to attach photos to.</p>';return}
+  const parts=await Promise.all(refs.map(async([ref,l])=>{let r=[];try{r=PH[ref]||await loadPh(ref)}catch(e){}return [ref,l,r]}));
+  el.innerHTML=`<div class="phg">${parts.map(([ref,l,r])=>r.length?r.map(p=>`<figure><img src="${p.data}" alt="${esc(l)}" data-phopen="${esc(ref)}"><figcaption class="note" style="font-size:12px;margin-top:2px">${esc(l)}</figcaption></figure>`).join(''):`<figure><button type="button" class="btn ghost sm" data-ph="${esc(ref)}" style="width:100%;aspect-ratio:1;white-space:normal">+ Add ${esc(l)} photo</button></figure>`).join('')}</div>`}
+/* ---------- photos (kept in Firestore "photos" collection, loaded only when opened) ---------- */
+const PH={};
+async function loadPh(ref){const s=await db.collection('photos').where('ref','==',ref).get();PH[ref]=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);return PH[ref]}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(u);let m=1400,q=.72,out='';for(let i=0;i<8;i++){const k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<700000)return res(out);m*=.8;q=Math.max(.5,q-.05)}res(out)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej('This file is not a picture.')};img.src=u})}
+const phSec=(ref,title)=>`<section class="phs" data-ref="${esc(ref)}"><h4>${esc(title)}</h4><div class="phg"><p class="note">Loading…</p></div><label class="btn ghost sm" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">+ Add photo (camera or gallery)<input type="file" accept="image/*" multiple hidden data-phadd="${esc(ref)}"></label><p class="msg"></p></section>`;
+async function fillSec(sec){const ref=sec.dataset.ref,g=sec.querySelector('.phg');
+  try{const r=await loadPh(ref);g.innerHTML=r.length?r.map(p=>`<figure><img src="${p.data}" alt="${esc(p.name||'Photo')}" data-big="${esc(p.id)}" data-ref="${esc(ref)}">${owner?`<button class="btn del sm" type="button" data-phdel="${esc(p.id)}" data-ref="${esc(ref)}" style="margin-top:4px;width:100%">Delete</button>`:''}</figure>`).join(''):'<p class="note">No photo added yet.</p>'}
+  catch(e){g.innerHTML='<p class="msg err">Could not load photos. Check the internet, or allow the "photos" collection in Firebase rules.</p>'}}
+function openPh(col,id){
+  const x=S[col].find(y=>y.id===id);if(!x)return;let h='';
+  if(col==='inv'){h+=phSec('inv:'+id,'Instrument photos');
+    const bs=S.bill.filter(b=>b.invoice&&(b.invoice===x.invoice||(x.remark||'').includes(b.invoice)));
+    bs.forEach(b=>h+=phSec('bill:'+b.id,'Bill photo · '+b.invoice+(b.date?' · '+fmtD(b.date):'')+' · '+(b.supplier||'')));
+    if(!bs.length)h+=`<p class="note">${x.invoice?'Bill '+esc(x.invoice)+' is not in the Bills register yet. Add it there to attach its photo.':'No bill number for this item.'}</p>`;
+    $('#phT').textContent=x.name+' · '+(x.dept||'')}
+  else{h+=phSec('bill:'+id,'Bill photos');$('#phT').textContent=(x.invoice||'Bill')+' · '+(x.supplier||'')}
+  $('#phB').innerHTML='<div id="phBig"></div>'+h;$('#phd').showModal();document.querySelectorAll('#phB .phs').forEach(fillSec)}
+$('#phd').addEventListener('change',async e=>{const ref=e.target.dataset.phadd;if(!ref)return;
+  const sec=e.target.closest('.phs'),m=sec.querySelector('.msg'),files=[...e.target.files];m.className='msg';let n=0;
+  const i=ref.indexOf(':'),c=ref.slice(0,i),id=ref.slice(i+1);
+  try{for(const f of files){m.textContent=`Saving photo ${n+1} of ${files.length}…`;const data=await shrink(f);await db.collection('photos').doc(uid()).set({ref,t:Date.now(),by:me,name:f.name||'photo',data});n++}
+    m.textContent=n+' photo'+(n>1?'s':'')+' saved.'}
+  catch(err){m.className='msg err';m.textContent=typeof err==='string'?err:'Could not save the photo. Check the internet, or allow the "photos" collection in Firebase rules.'}
+  if(n){const x=S[c].find(y=>y.id===id);if(x){try{await put(c,{...x,ph:(Number(x.ph)||0)+n})}catch(_){}await log(`Added ${n} photo(s): ${c==='inv'?x.name+' ('+x.dept+')':'bill '+x.invoice}`)}}
+  e.target.value='';fillSec(sec)});
+$('#phd').addEventListener('click',async e=>{const t=e.target;
+  if(t===$('#phd')||t.id==='phX'){$('#phd').close();if(view==='find')renderFind();return}
+  if(t.dataset.big){const p=(PH[t.dataset.ref]||[]).find(q=>q.id===t.dataset.big);if(p){$('#phBig').innerHTML=`<img src="${p.data}" alt="${esc(p.name||'Photo')}"><div class="acts" style="margin:8px 0 14px"><a class="btn ghost sm" href="${p.data}" download="${esc(String(p.name||'photo').replace(/\.[^.]+$/,''))}.jpg" style="display:inline-flex;align-items:center;text-decoration:none">Download</a><button class="btn ghost sm" type="button" data-bigx="1">Hide</button></div>`;$('#phBig').scrollIntoView({block:'start'})}return}
+  if(t.dataset.bigx){$('#phBig').innerHTML='';return}
+  if(t.dataset.phdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirm?';setTimeout(()=>{t.dataset.sure='';t.textContent='Delete'},3000);return}
+    const ref=t.dataset.ref,i=ref.indexOf(':'),c=ref.slice(0,i),id=ref.slice(i+1),sec=t.closest('.phs');
+    try{await db.collection('photos').doc(t.dataset.phdel).delete();const x=S[c].find(y=>y.id===id);if(x)await put(c,{...x,ph:Math.max(0,(Number(x.ph)||0)-1)});await log('Deleted a photo');$('#phBig').innerHTML='';fillSec(sec)}catch(err){t.textContent='Failed'}}});
+$('#lock').onclick=()=>{auth&&auth.signOut()};
+addEventListener('hashchange',()=>{if(!$('#app').hidden)go()});
+
+/* ---------- start ---------- */
+function setSync(ok,t){$('#dot').className='dot'+(ok?' ok':'');$('#syncTxt').textContent=t}
+const wm=(t,err)=>{const m=$('#wMsg');m.className='msg'+(err?' err':'');m.textContent=t};
+const subs=[];
+function listen(){
+  for(const col of Object.keys(S)){if(col==='notice')continue;
+    subs.push(db.collection(col).onSnapshot(snap=>{S[col]=snap.docs.map(s=>({...s.data(),id:s.id}));setSync(true,'Synced');if(!$('#app').hidden)refresh(col)},()=>setSync(false,'Sync error')))}
+  subs.push(db.collection('cfg').doc('main').onSnapshot(s=>{if(s.exists)CFG={...CFG,...s.data()};if(!$('#app').hidden&&view==='setup')refresh('cfg')},()=>{}));
+}
+if(!window.firebase||!FIREBASE_CONFIG.apiKey){wm('Website setup is not finished yet: Firebase settings are missing in this file.',1);$('#enter').disabled=true}
+else{
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  db.collection('notice').onSnapshot(snap=>{S.notice=snap.docs.map(s=>({...s.data(),id:s.id}));renderNotes();if(!$('#app').hidden&&view==='setup')refresh('notice')},()=>{});
+  $('#lf').onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));wm('Logging in…');
+    try{await auth.signInWithEmailAndPassword(fd.email.trim(),fd.pass)}catch(err){wm(err.code==='auth/too-many-requests'?'Too many tries. Wait a few minutes.':'Wrong email or password.',1)}};
+  $('#forgot').onclick=async()=>{const em=$('#lf').email.value.trim();if(!em){wm('Type your email above first.',1);return}
+    try{await auth.sendPasswordResetEmail(em);wm('A reset link has been sent to '+em+'.')}catch(err){wm('Could not send. Check the email.',1)}};
+  auth.onAuthStateChanged(u=>{
+    while(subs.length)subs.pop()();
+    if(!u){$('#app').hidden=true;$('#welcome').hidden=false;wm('');return}
+    me=u.email;owner=ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(me.toLowerCase());
+    const n=me.split('@')[0];$('#aAv').textContent=initials(n);$('#aName').textContent=n+(owner?' · Admin':'');
+    $('#lf').reset();$('#welcome').hidden=true;$('#app').hidden=false;listen();if(!location.hash)location.hash='home';go();
+  });
+}
+}
+</script>
+</body>
+</html>
